@@ -15,15 +15,7 @@ from pathlib import Path
 
 from agent.data_access import load_accounts, load_partners, load_policy
 from agent.models import DealIntent, MilestoneIntent
-from agent.scoring import score_account, score_partner
-
-REVENUE_BAND_VALUE_USD = {
-    "<1M": 15_000.0,
-    "1M-10M": 50_000.0,
-    "10M-100M": 150_000.0,
-    "100M-1B": 450_000.0,
-    ">1B": 1_200_000.0,
-}
+from agent.scoring import REVENUE_BAND_VALUE_USD, score_account, score_partner
 
 # Numeric tier level -> partner revenue share (percent).
 NUMERIC_TIER_SHARE_PCT = {1: 10.0, 2: 15.0, 3: 20.0, 4: 25.0}
@@ -144,10 +136,6 @@ def propose_deal(
         + ", ".join(f"{m.percent}%" for m in milestones)
         + " (2-4 milestones required, exact 100% sum).",
     ]
-    rationale.extend(
-        f"Milestone {m.no} '{m.description}' is allocated {m.percent}% of deal value."
-        for m in milestones
-    )
 
     return DealIntent(
         account_id=account_id,

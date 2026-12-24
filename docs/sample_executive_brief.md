@@ -10,7 +10,7 @@ No LLM endpoint is configured (`LLM_API_BASE`, `LLM_API_KEY`, `LLM_MODEL`) or th
 
 Context: Write a concise executive narrative for the DealChain Agent testnet prototype using ONLY the following computed synthetic figures; do not...
 
-Template ID: `5e2f0490ab`
+Template ID: `4679cb9b85`
 
 Suggested focus: review territories flagged 'fix' and regions below 3x coverage, keep verified partners on escrowed milestones, and route discount or revenue-share exceptions to the human approval queue.
 
@@ -21,10 +21,10 @@ Suggested focus: review territories flagged 'fix' and regions below 3x coverage,
 | Partner | Score | Win rate contribution | Cycle speed | Closed-won revenue | Tier | KYC | Blocked |
 | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
 | P035 | 88.36 | 25.72 | 22.64 | 20.00 | 10.00 | 10.00 | no |
-| P037 | 76.42 | 24.50 | 22.17 | 9.75 | 10.00 | 10.00 | no |
-| P034 | 76.34 | 21.84 | 25.00 | 9.50 | 10.00 | 10.00 | no |
-| P012 | 73.46 | 22.82 | 21.70 | 8.94 | 10.00 | 10.00 | no |
-| P010 | 69.87 | 23.59 | 22.17 | 4.11 | 10.00 | 10.00 | no |
+| P037 | 86.17 | 24.50 | 22.17 | 19.50 | 10.00 | 10.00 | no |
+| P034 | 85.84 | 21.84 | 25.00 | 19.00 | 10.00 | 10.00 | no |
+| P012 | 83.02 | 22.82 | 21.70 | 18.50 | 10.00 | 10.00 | no |
+| P028 | 80.95 | 22.75 | 21.70 | 16.50 | 10.00 | 10.00 | no |
 
 ### Regional weighted forecast
 

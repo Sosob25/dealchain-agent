@@ -30,6 +30,15 @@ ACCOUNT_WEIGHTS = {
     "deal_size_potential": 0.15,
 }
 
+# Configurable prototype map shared with agent/structuring.py (see docs/05-agent-logic.md).
+REVENUE_BAND_VALUE_USD = {
+    "<1M": 20_000.0,
+    "1M-10M": 45_000.0,
+    "10M-100M": 120_000.0,
+    "100M-1B": 300_000.0,
+    ">1B": 600_000.0,
+}
+
 
 def _clamp01(value: float) -> float:
     return min(1.0, max(0.0, float(value)))
@@ -44,7 +53,12 @@ def _score_partners(
 ) -> list[PartnerScore]:
     won = deals[deals["outcome"] == "won"]
     won_revenue = won.groupby("partner_id")["value_usd"].sum()
-    max_revenue = float(won_revenue.max()) if not won_revenue.empty else 0.0
+    partner_ids = [str(pid) for pid in partners["partner_id"]]
+    revenues = [float(won_revenue.get(pid, 0.0)) for pid in partner_ids]
+    # Percentile rank across partners (average rank for ties, scaled to 0-1).
+    revenue_percentiles = pd.Series(revenues, dtype=float).rank(
+        method="average", pct=True
+    )
 
     cycles = pd.to_numeric(partners["avg_deal_cycle_days"], errors="coerce")
     min_cycle = float(cycles.min()) if not cycles.empty else 0.0
@@ -54,13 +68,13 @@ def _score_partners(
     blocked_regions = set(policy.get("blocked_regions", []))
     results: list[PartnerScore] = []
 
-    for row in partners.itertuples(index=False):
+    for idx, row in enumerate(partners.itertuples(index=False)):
         partner_id = str(row.partner_id)
         win_rate = _clamp01(row.historic_win_rate)
         cycle = float(row.avg_deal_cycle_days)
         speed = (max_cycle - cycle) / cycle_range if cycle_range > 0 else 1.0
-        revenue = float(won_revenue.get(partner_id, 0.0))
-        revenue_share = revenue / max_revenue if max_revenue > 0 else 0.0
+        revenue = revenues[idx]
+        revenue_share = float(revenue_percentiles.iloc[idx]) if revenues else 0.0
         tier = str(row.tier)
         tier_factor = TIER_FACTORS.get(tier, 0.0)
         kyc = str(row.kyc_status)
@@ -81,7 +95,7 @@ def _score_partners(
         reasons = [
             f"Historical win rate of {win_rate:.1%} earns {components['win_rate']:.1f} of 35 points.",
             f"Average deal cycle of {cycle:.0f} days (speed {speed:.0%}) earns {components['cycle_speed']:.1f} of 25 points.",
-            f"Closed-won revenue of ${revenue:,.0f} earns {components['closed_won_revenue']:.1f} of 20 points.",
+            f"Closed-won revenue of ${revenue:,.0f} (percentile {revenue_share:.0%}) earns {components['closed_won_revenue']:.1f} of 20 points.",
             f"{tier.capitalize()} tier earns {components['tier']:.1f} of 10 points.",
             f"KYC status '{kyc}' earns {components['kyc']:.1f} of 10 points.",
         ]
@@ -146,12 +160,10 @@ def score_account(
     else:
         coverage, coverage_note = 1.0, f"Covered by active partner {partner_id}."
 
-    account_deals = deals[deals["account_id"] == account_id]
-    largest_deal = float(account_deals["value_usd"].max()) if not account_deals.empty else 0.0
-    dataset_max_deal = float(deals["value_usd"].max()) if not deals.empty else 0.0
-    potential = (
-        _clamp01(largest_deal / dataset_max_deal) if dataset_max_deal > 0 else 0.0
-    )
+    revenue_band = str(row.annual_revenue_band)
+    band_value = REVENUE_BAND_VALUE_USD.get(revenue_band, 0.0)
+    max_band_value = max(REVENUE_BAND_VALUE_USD.values())
+    potential = _clamp01(band_value / max_band_value) if max_band_value > 0 else 0.0
 
     components = {
         "strategic_fit": round(ACCOUNT_WEIGHTS["strategic_fit"] * fit * 100, 2),
@@ -165,7 +177,7 @@ def score_account(
         f"Strategic fit score of {fit * 100:.0f}/100 earns {components['strategic_fit']:.1f} of 40 points.",
         f"Intent score of {intent * 100:.0f}/100 earns {components['intent']:.1f} of 30 points.",
         f"{coverage_note} earns {components['partner_coverage']:.1f} of 15 points.",
-        f"Largest observed deal of ${largest_deal:,.0f} earns {components['deal_size_potential']:.1f} of 15 points.",
+        f"Revenue band '{revenue_band}' (${band_value:,.0f} of ${max_band_value:,.0f} max) earns {components['deal_size_potential']:.1f} of 15 points.",
     ]
     return AccountScore(
         account_id=account_id,

@@ -16,7 +16,7 @@ Partner and account scores are on a 0–100 scale; their `components` dicts hold
 | --- | ---: | --- |
 | Historical win rate | 35% | `historic_win_rate` directly (0–1) |
 | Cycle speed | 25% | `(max_cycle − avg_deal_cycle_days) / (max_cycle − min_cycle)` across partners; shorter is better |
-| Closed-won revenue | 20% | Partner's sum of `value_usd` for `outcome == "won"` ÷ maximum such sum across partners |
+| Closed-won revenue | 20% | Percentile rank of the partner's closed-won `value_usd` total across all partners (`pandas.Series.rank(method="average", pct=True)`; ties averaged, top partner = 1.0) |
 | Tier | 10% | `platinum 1.0`, `gold 0.75`, `silver 0.50`, `bronze 0.25` *(configurable assumption)* |
 | KYC status | 10% | `verified 1.0`, `pending 0.5`, `failed 0.0` *(configurable assumption)* |
 
@@ -31,7 +31,7 @@ Partner and account scores are on a 0–100 scale; their `components` dicts hold
 | Strategic fit | 40% | `strategic_fit_score / 100` |
 | Intent | 30% | `intent_score / 100` |
 | Partner coverage | 15% | `1` if `existing_partner_id` is a non-blocked partner; `0` otherwise |
-| Deal-size potential | 15% | Account's largest observed `value_usd` ÷ largest deal value in the dataset |
+| Deal-size potential | 15% | Account's revenue-band value ÷ maximum band value (§5 map; unknown band → 0) |
 
 ## 3. Stage probabilities and weighted forecast (`agent/forecast.py`)
 
@@ -76,12 +76,12 @@ Rules are applied in priority order — **fix first, then invest, otherwise main
 
 | Element | Formula / mapping (configurable assumption) |
 | --- | --- |
-| Deal value | From `annual_revenue_band`: `<1M → $15,000`, `1M-10M → $50,000`, `10M-100M → $150,000`, `100M-1B → $450,000`, `>1B → $1,200,000` |
+| Deal value | From `annual_revenue_band`: `<1M → $20,000`, `1M-10M → $45,000`, `10M-100M → $120,000`, `100M-1B → $300,000`, `>1B → $600,000` — spans ~$20k–$600k with two bands below $50k, one between $50k–$250k and two above $250k (matching the policy approval tiers) |
 | Discount | `min(15%, ((account_score + partner_score) / 2) × 15%)`; 50/50 score average and 15% cap are **configurable assumptions**. Discounts above `max_discount_auto_pct` (10%) escalate to human approval. |
 | Partner revenue share | Tier level `1 → 10%`, `2 → 15%`, `3 → 20%`, `4 → 25%`; named tiers map `bronze=1`, `silver=2`, `gold=3`, `platinum=4`, capped by policy `max_partner_share_pct` (30%) |
 | Milestones | 2–4 phases (count **configurable assumption**), seeded deterministically from `account_id:partner_id`, integer percentages summing to exactly 100 |
 
-Refusal: if the partner is `blocked`, `propose_deal()` raises a `ValueError` naming the block reason. Every returned `DealIntent` carries a rationale explaining each number and a `score_snapshot`.
+Refusal: if the partner is `blocked`, `propose_deal()` raises a `ValueError` naming the block reason. Every returned `DealIntent` carries a rationale explaining each number — with a single summary line for the milestone split — and a `score_snapshot`.
 
 ## 6. Narrative and explainability (`agent/llm.py`, `agent/brief.py`)
 

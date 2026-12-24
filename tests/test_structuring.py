@@ -51,7 +51,17 @@ def test_propose_deal_values_and_milestones(data_dir):
     assert f"{intent.partner_share_pct:g}%" in joined
     assert "100%" in joined
     assert set(intent.score_snapshot) == {"account", "partner"}
+    assert not any(r.startswith("Milestone ") for r in intent.rationale)
     assert propose_deal(account["account_id"], verified["partner_id"], data_dir) == intent
+
+
+def test_revenue_band_values_span_approval_tiers():
+    assert min(REVENUE_BAND_VALUE_USD.values()) == 20_000
+    assert max(REVENUE_BAND_VALUE_USD.values()) == 600_000
+    values = list(REVENUE_BAND_VALUE_USD.values())
+    assert any(v < 50_000 for v in values)
+    assert any(50_000 <= v <= 250_000 for v in values)
+    assert any(v > 250_000 for v in values)
 
 
 def test_blocked_partner_is_refused(data_dir):

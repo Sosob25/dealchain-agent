@@ -1,0 +1,301 @@
+account_id,company,industry,region,employee_band,annual_revenue_band,strategic_fit_score,intent_score,existing_partner_id
+A0001,Marquez Group,Retail,North America,201-1000,<1M,44,56,P031
+A0002,"Santos, Kim and Holmes",Manufacturing,EMEA,5000+,10M-100M,71,89,P007
+A0003,Wright Inc,Manufacturing,EMEA,1-50,>1B,28,81,P007
+A0004,Smith-Spencer,Public Sector,APAC,1001-5000,<1M,87,98,P036
+A0005,"Robinson, Jones and Welch",Healthcare,LATAM,1001-5000,100M-1B,83,25,
+A0006,Jones Inc,Retail,APAC,201-1000,<1M,98,11,P015
+A0007,Jones-Young,Technology,EMEA,1001-5000,1M-10M,4,50,
+A0008,"Washington, Ryan and Cummings",Healthcare,APAC,1-50,<1M,38,72,P022
+A0009,"Johnston, Sanchez and Kennedy",Retail,LATAM,5000+,>1B,63,17,
+A0010,Lee-Davis,Logistics,APAC,51-200,<1M,42,20,
+A0011,Gomez-Jenkins,Retail,EMEA,1-50,10M-100M,37,72,P013
+A0012,"Brown, Valdez and Lucas",Healthcare,LATAM,1001-5000,>1B,41,11,P007
+A0013,Powell LLC,Healthcare,EMEA,1001-5000,10M-100M,31,0,P016
+A0014,Wright and Sons,Logistics,APAC,201-1000,10M-100M,74,92,P017
+A0015,"West, Henderson and Ramirez",Energy,EMEA,1-50,<1M,59,39,P033
+A0016,Baxter Inc,Retail,North America,201-1000,10M-100M,78,28,P009
+A0017,Morton-Chase,Logistics,EMEA,1001-5000,>1B,47,53,
+A0018,Williams PLC,Logistics,EMEA,51-200,>1B,100,10,P034
+A0019,Novak and Sons,Energy,North America,5000+,<1M,7,70,
+A0020,Russell Group,Manufacturing,EMEA,51-200,10M-100M,66,56,P014
+A0021,Hancock Inc,Logistics,North America,5000+,100M-1B,7,58,P027
+A0022,Gray Group,Logistics,North America,5000+,100M-1B,86,39,
+A0023,House-Glover,Public Sector,APAC,1-50,1M-10M,74,9,P023
+A0024,Henderson-Bernard,Financial Services,North America,1-50,100M-1B,4,36,P009
+A0025,"Stanley, Tucker and Lee",Public Sector,APAC,1001-5000,100M-1B,48,48,P035
+A0026,Novak PLC,Healthcare,APAC,1-50,1M-10M,68,50,P015
+A0027,"Daniels, Adkins and Brown",Technology,North America,201-1000,100M-1B,86,92,P035
+A0028,"Woods, Calhoun and Schmidt",Public Sector,EMEA,51-200,100M-1B,44,19,P008
+A0029,Yu Inc,Technology,LATAM,5000+,<1M,30,26,P039
+A0030,"Hensley, Powell and David",Technology,LATAM,5000+,<1M,31,94,P029
+A0031,"Sanchez, Wheeler and Harvey",Manufacturing,EMEA,1-50,1M-10M,64,37,P037
+A0032,Sandoval-Cunningham,Energy,APAC,51-200,10M-100M,18,84,P027
+A0033,Donovan-Harris,Retail,APAC,1-50,>1B,75,94,
+A0034,"Edwards, Baker and Anderson",Public Sector,LATAM,1-50,10M-100M,82,85,P034
+A0035,"Evans, Stewart and Walton",Energy,LATAM,1001-5000,1M-10M,38,48,P035
+A0036,Smith PLC,Logistics,EMEA,51-200,10M-100M,90,18,
+A0037,"Ferrell, Jones and Lewis",Technology,LATAM,1001-5000,>1B,67,17,P017
+A0038,Anderson-Bailey,Manufacturing,APAC,1-50,100M-1B,47,11,P013
+A0039,Suarez LLC,Technology,APAC,1001-5000,>1B,77,5,
+A0040,Moore-Bass,Manufacturing,EMEA,1001-5000,1M-10M,42,38,
+A0041,"Turner, Riggs and Roman",Technology,EMEA,51-200,<1M,95,96,P016
+A0042,"Smith, Montoya and Evans",Manufacturing,LATAM,51-200,>1B,41,99,P030
+A0043,"Garcia, Humphrey and Baker",Energy,APAC,201-1000,10M-100M,65,63,P031
+A0044,Newton and Sons,Energy,EMEA,201-1000,10M-100M,52,5,P015
+A0045,Campbell-Clark,Healthcare,North America,201-1000,>1B,74,74,
+A0046,Harris-Walters,Retail,EMEA,51-200,10M-100M,29,48,P016
+A0047,Wagner-King,Logistics,APAC,201-1000,100M-1B,92,82,
+A0048,Davis Group,Logistics,EMEA,201-1000,1M-10M,17,92,P012
+A0049,Williams-Cook,Technology,North America,1-50,<1M,97,0,P015
+A0050,Walsh LLC,Financial Services,EMEA,1-50,1M-10M,64,58,P040
+A0051,Figueroa PLC,Logistics,LATAM,1-50,<1M,68,70,P002
+A0052,"Patterson, Smith and Jones",Retail,APAC,1-50,>1B,89,86,P012
+A0053,"Mckee, Gardner and Davenport",Financial Services,North America,5000+,1M-10M,30,24,P017
+A0054,"Tran, Jordan and Williams",Energy,APAC,1001-5000,<1M,47,51,P016
+A0055,Nolan-Flynn,Manufacturing,APAC,1-50,<1M,11,51,P036
+A0056,Nolan and Sons,Logistics,North America,1-50,1M-10M,10,63,
+A0057,"Wright, Garcia and Deleon",Energy,North America,5000+,<1M,29,27,
+A0058,Dickson-Brady,Logistics,APAC,1-50,<1M,87,35,
+A0059,Hancock and Sons,Technology,EMEA,201-1000,<1M,26,75,P026
+A0060,Johnson-Doyle,Financial Services,APAC,51-200,>1B,30,72,
+A0061,Patton-Jenkins,Public Sector,APAC,1001-5000,1M-10M,88,92,P023
+A0062,"Shields, Cochran and Adams",Technology,North America,1001-5000,1M-10M,9,43,P040
+A0063,"Rodriguez, Brennan and Garrison",Public Sector,APAC,1-50,10M-100M,100,57,P023
+A0064,Gonzalez Group,Public Sector,LATAM,51-200,>1B,84,48,P040
+A0065,Torres-Pope,Retail,EMEA,1-50,<1M,34,19,P010
+A0066,Walker Ltd,Public Sector,APAC,201-1000,<1M,11,0,
+A0067,Ross LLC,Logistics,APAC,201-1000,<1M,16,11,P029
+A0068,Rasmussen LLC,Public Sector,North America,1-50,<1M,45,70,P039
+A0069,May-Ross,Energy,LATAM,1-50,10M-100M,52,49,
+A0070,"Rivera, Johnson and Wiley",Manufacturing,EMEA,1001-5000,1M-10M,17,34,P032
+A0071,White-Estes,Healthcare,North America,51-200,100M-1B,35,53,P005
+A0072,Johnson-Carlson,Energy,APAC,51-200,100M-1B,76,78,P007
+A0073,Chandler-Edwards,Healthcare,APAC,1-50,100M-1B,42,79,P022
+A0074,"Joyce, Wilson and Lam",Logistics,APAC,1001-5000,>1B,17,38,P013
+A0075,Scott Ltd,Logistics,APAC,51-200,100M-1B,40,37,
+A0076,Smith-Frost,Logistics,EMEA,201-1000,100M-1B,35,100,P008
+A0077,"Mcdaniel, Bentley and Mclaughlin",Manufacturing,EMEA,5000+,<1M,93,59,
+A0078,Diaz Inc,Manufacturing,LATAM,201-1000,<1M,52,86,P020
+A0079,"Mccall, Hanson and Alvarado",Manufacturing,APAC,51-200,100M-1B,48,9,P039
+A0080,Cortez LLC,Logistics,LATAM,5000+,>1B,88,53,P024
+A0081,"Parker, Ortiz and Powell",Financial Services,North America,51-200,10M-100M,21,82,P037
+A0082,Spencer-Lee,Public Sector,APAC,1001-5000,<1M,1,12,P033
+A0083,"Bentley, Byrd and Orr",Manufacturing,LATAM,201-1000,100M-1B,59,98,P033
+A0084,"Carroll, Sullivan and Bass",Healthcare,APAC,1-50,100M-1B,13,37,P006
+A0085,Mitchell-Jordan,Financial Services,EMEA,201-1000,10M-100M,43,58,
+A0086,"Lawson, Morris and Ramos",Logistics,APAC,1001-5000,<1M,56,92,P021
+A0087,"Lewis, Kennedy and Santana",Financial Services,APAC,1-50,<1M,2,43,P011
+A0088,"Jackson, Miller and Robertson",Manufacturing,EMEA,5000+,1M-10M,42,71,P030
+A0089,"Harvey, Davis and Crane",Manufacturing,LATAM,51-200,1M-10M,81,84,P002
+A0090,Chambers and Sons,Manufacturing,LATAM,5000+,100M-1B,49,0,
+A0091,Hernandez Inc,Manufacturing,APAC,1-50,>1B,13,68,P021
+A0092,Riggs PLC,Manufacturing,LATAM,1-50,10M-100M,85,62,P021
+A0093,Gibson Ltd,Public Sector,LATAM,5000+,<1M,44,45,
+A0094,"Lee, Horton and Snyder",Healthcare,APAC,5000+,>1B,10,86,P008
+A0095,Hernandez Ltd,Manufacturing,APAC,1-50,1M-10M,47,88,P025
+A0096,Stafford Inc,Public Sector,EMEA,5000+,100M-1B,54,23,P035
+A0097,Robinson-Brock,Healthcare,EMEA,1001-5000,10M-100M,17,23,P029
+A0098,"Holmes, Williams and Wright",Technology,APAC,1-50,100M-1B,17,24,
+A0099,Bryant Group,Logistics,LATAM,1001-5000,100M-1B,90,56,P006
+A0100,"Schmidt, Hansen and Stewart",Technology,EMEA,201-1000,<1M,35,28,P011
+A0101,Salazar-Ball,Logistics,LATAM,5000+,>1B,14,73,P035
+A0102,"Simmons, Meadows and Griffin",Energy,North America,1001-5000,>1B,27,54,P016
+A0103,Manning Group,Retail,North America,1001-5000,10M-100M,44,11,P008
+A0104,Green-Wright,Manufacturing,EMEA,5000+,10M-100M,90,78,P011
+A0105,"Ramirez, Strickland and Washington",Healthcare,EMEA,51-200,<1M,72,44,P039
+A0106,Hill Inc,Healthcare,APAC,201-1000,10M-100M,73,34,
+A0107,"Mitchell, Nelson and Flores",Financial Services,EMEA,1001-5000,<1M,35,83,P009
+A0108,"Miller, Hernandez and Reyes",Manufacturing,EMEA,201-1000,1M-10M,97,86,P010
+A0109,Mccarthy Inc,Retail,LATAM,1001-5000,100M-1B,9,81,
+A0110,Russell-Daniels,Financial Services,LATAM,5000+,10M-100M,88,47,P032
+A0111,Brown-Wall,Energy,North America,1-50,100M-1B,81,85,P005
+A0112,Stein-Silva,Public Sector,EMEA,1001-5000,1M-10M,63,34,P019
+A0113,"Smith, Gilmore and Johnston",Energy,EMEA,5000+,100M-1B,100,43,
+A0114,Smith-Bell,Technology,North America,1-50,100M-1B,2,15,
+A0115,Castaneda-Ashley,Healthcare,LATAM,1001-5000,<1M,54,25,
+A0116,Medina-Navarro,Healthcare,APAC,51-200,10M-100M,11,83,P006
+A0117,"Hurst, Freeman and Nelson",Energy,EMEA,1-50,100M-1B,80,39,
+A0118,Johnson-Rogers,Manufacturing,LATAM,1-50,<1M,0,27,P009
+A0119,"Yates, Ramsey and Pittman",Manufacturing,LATAM,1-50,<1M,89,43,
+A0120,Hooper PLC,Public Sector,EMEA,1001-5000,<1M,29,49,P007
+A0121,Meadows PLC,Financial Services,APAC,201-1000,10M-100M,17,48,
+A0122,"Alvarado, Miller and Patterson",Healthcare,EMEA,1-50,>1B,72,1,P011
+A0123,White-Green,Logistics,APAC,51-200,1M-10M,52,78,P014
+A0124,Lewis-Murphy,Financial Services,North America,51-200,<1M,75,93,P028
+A0125,Ramirez-Bean,Energy,EMEA,51-200,10M-100M,82,10,P039
+A0126,King-Miller,Retail,North America,201-1000,1M-10M,66,77,P026
+A0127,Curry Inc,Retail,North America,51-200,100M-1B,49,14,P039
+A0128,Walker-Jones,Financial Services,North America,201-1000,10M-100M,16,49,
+A0129,"Williams, Johnson and Wright",Public Sector,APAC,5000+,1M-10M,97,60,
+A0130,Howell and Sons,Financial Services,North America,5000+,<1M,1,33,P004
+A0131,Wells Inc,Public Sector,APAC,5000+,100M-1B,54,89,P035
+A0132,"Gould, Marshall and Scott",Healthcare,APAC,1-50,10M-100M,10,65,
+A0133,Jackson-Lawson,Healthcare,APAC,1001-5000,>1B,81,97,
+A0134,"Higgins, Strickland and Martin",Financial Services,APAC,1001-5000,1M-10M,7,31,P028
+A0135,Rodriguez-Johnson,Financial Services,LATAM,5000+,>1B,7,39,P012
+A0136,Johnston-Odonnell,Financial Services,North America,51-200,<1M,20,63,
+A0137,Sanders-Espinoza,Retail,EMEA,201-1000,1M-10M,95,99,
+A0138,Vargas Ltd,Financial Services,North America,201-1000,100M-1B,34,67,P037
+A0139,Garcia LLC,Financial Services,LATAM,1001-5000,>1B,46,7,P037
+A0140,"Burke, Martinez and Riggs",Healthcare,APAC,51-200,10M-100M,98,13,
+A0141,Reed Group,Financial Services,EMEA,5000+,<1M,5,1,P031
+A0142,"Wood, Hunter and Peterson",Energy,LATAM,51-200,1M-10M,4,70,
+A0143,Short-Garcia,Public Sector,EMEA,201-1000,1M-10M,53,92,P005
+A0144,Reid-Poole,Energy,North America,5000+,<1M,22,28,
+A0145,"Hernandez, Thompson and Boyd",Technology,LATAM,1-50,100M-1B,36,99,
+A0146,"Nelson, Morton and Medina",Energy,North America,5000+,100M-1B,1,47,P037
+A0147,Marshall-Petersen,Retail,EMEA,1001-5000,10M-100M,75,63,
+A0148,"Adams, Christian and Rivas",Manufacturing,EMEA,51-200,<1M,52,3,P023
+A0149,Ramirez Group,Technology,APAC,1-50,100M-1B,94,93,P014
+A0150,Christensen PLC,Manufacturing,LATAM,1001-5000,<1M,18,91,P003
+A0151,"Barnett, Rogers and Snyder",Manufacturing,LATAM,201-1000,100M-1B,95,10,P033
+A0152,White-Lewis,Healthcare,LATAM,1-50,>1B,72,7,P009
+A0153,Peterson-Beard,Manufacturing,APAC,201-1000,10M-100M,50,89,
+A0154,"Beard, Peters and Black",Energy,APAC,1001-5000,10M-100M,29,9,
+A0155,Miller Ltd,Healthcare,North America,51-200,<1M,21,57,P027
+A0156,Freeman-Chang,Financial Services,APAC,51-200,100M-1B,39,59,P008
+A0157,"Alvarez, Joseph and West",Financial Services,EMEA,201-1000,>1B,5,27,
+A0158,Davis and Sons,Energy,EMEA,1-50,1M-10M,45,50,P020
+A0159,Holt-Torres,Retail,EMEA,1-50,100M-1B,57,71,
+A0160,"Wood, Tran and Cooper",Manufacturing,North America,1001-5000,<1M,17,15,P015
+A0161,"Pierce, Bell and Chavez",Healthcare,EMEA,1001-5000,10M-100M,87,80,
+A0162,King-Martinez,Financial Services,APAC,1-50,<1M,8,25,
+A0163,Stewart Ltd,Logistics,EMEA,1-50,10M-100M,15,5,
+A0164,"Tapia, Vaughn and Lee",Technology,EMEA,5000+,100M-1B,92,50,P025
+A0165,"Washington, Hardy and Bray",Public Sector,EMEA,201-1000,1M-10M,23,35,P010
+A0166,"Carlson, Hooper and Wall",Technology,EMEA,201-1000,100M-1B,52,70,P006
+A0167,Perez-White,Retail,LATAM,51-200,100M-1B,25,82,
+A0168,Erickson and Sons,Manufacturing,North America,1001-5000,10M-100M,61,69,
+A0169,Williams-Brown,Energy,APAC,1001-5000,10M-100M,23,3,P015
+A0170,Terry-Martinez,Technology,APAC,1-50,100M-1B,67,45,
+A0171,Garcia-Smith,Manufacturing,EMEA,1-50,1M-10M,84,30,P004
+A0172,Harrison-Alexander,Manufacturing,LATAM,201-1000,1M-10M,22,30,P023
+A0173,Sheppard LLC,Technology,APAC,5000+,>1B,18,72,
+A0174,Wilson-Jones,Logistics,APAC,51-200,100M-1B,4,11,P039
+A0175,Jones-Soto,Manufacturing,North America,5000+,100M-1B,0,42,
+A0176,Hernandez PLC,Manufacturing,EMEA,201-1000,1M-10M,41,7,P038
+A0177,Miller-Wright,Healthcare,North America,5000+,10M-100M,9,47,
+A0178,"Duran, Obrien and Gibbs",Public Sector,North America,201-1000,10M-100M,41,17,
+A0179,Rowe Group,Public Sector,LATAM,201-1000,1M-10M,90,71,P040
+A0180,Kerr-Evans,Energy,EMEA,5000+,1M-10M,48,39,
+A0181,"Branch, Torres and Oliver",Retail,EMEA,51-200,<1M,89,73,P037
+A0182,"Choi, Garcia and Farmer",Technology,EMEA,5000+,10M-100M,78,28,P007
+A0183,"Clark, Guerrero and Moore",Logistics,EMEA,201-1000,<1M,30,44,
+A0184,Arnold and Sons,Healthcare,North America,201-1000,100M-1B,1,33,P005
+A0185,Ortiz Ltd,Energy,APAC,1-50,<1M,6,49,P027
+A0186,"Harrison, Johnson and Roberts",Healthcare,LATAM,1001-5000,100M-1B,44,69,P031
+A0187,Warner-Gibson,Manufacturing,EMEA,1001-5000,<1M,4,37,P017
+A0188,"Hall, Baker and Moody",Financial Services,North America,201-1000,1M-10M,48,20,
+A0189,"Guerrero, Peck and Coleman",Financial Services,APAC,5000+,>1B,61,90,P011
+A0190,"Walker, Hernandez and Baker",Public Sector,EMEA,1-50,<1M,42,26,
+A0191,Jones and Sons,Public Sector,APAC,201-1000,10M-100M,30,12,P037
+A0192,Larson-Holloway,Logistics,EMEA,1-50,10M-100M,0,54,P039
+A0193,Gonzales-Harrison,Logistics,EMEA,1-50,<1M,26,21,P006
+A0194,Lyons-Bender,Logistics,North America,201-1000,100M-1B,60,62,
+A0195,"Fernandez, Kim and George",Retail,North America,5000+,100M-1B,23,47,
+A0196,Navarro-Munoz,Energy,EMEA,1001-5000,<1M,33,56,P015
+A0197,Davis Ltd,Retail,North America,51-200,<1M,10,85,P035
+A0198,"Matthews, Smith and Hubbard",Public Sector,EMEA,5000+,<1M,49,66,P035
+A0199,Johnston-Hines,Logistics,EMEA,1001-5000,10M-100M,10,50,
+A0200,Ruiz Ltd,Technology,EMEA,1-50,100M-1B,22,21,
+A0201,Moon-White,Manufacturing,EMEA,1-50,100M-1B,10,87,P010
+A0202,"Graham, Olsen and Costa",Retail,APAC,1-50,<1M,49,71,P021
+A0203,Bailey-Cook,Retail,LATAM,1-50,>1B,75,66,
+A0204,"Garcia, Martin and Jenkins",Financial Services,LATAM,51-200,1M-10M,72,75,P007
+A0205,Roberts-Landry,Financial Services,North America,201-1000,>1B,44,52,P032
+A0206,"Johnson, Miller and King",Logistics,North America,51-200,10M-100M,51,18,P026
+A0207,Cordova Group,Technology,LATAM,201-1000,1M-10M,6,95,P018
+A0208,"Bryan, Smith and Booth",Energy,North America,201-1000,10M-100M,39,35,
+A0209,Gutierrez-Lopez,Financial Services,EMEA,51-200,10M-100M,95,56,
+A0210,Dean-Jimenez,Energy,APAC,1001-5000,>1B,82,11,P014
+A0211,Wolf-Harris,Public Sector,LATAM,5000+,10M-100M,7,65,
+A0212,"Anderson, Roberts and Gilmore",Financial Services,APAC,5000+,100M-1B,17,99,
+A0213,Martinez-Dudley,Technology,EMEA,51-200,1M-10M,7,31,P004
+A0214,"Lloyd, Mckinney and Collins",Energy,EMEA,201-1000,10M-100M,59,64,P008
+A0215,Tran Inc,Technology,EMEA,201-1000,100M-1B,76,57,P031
+A0216,Gay Inc,Energy,APAC,51-200,10M-100M,95,88,P002
+A0217,Valentine-Holland,Public Sector,North America,51-200,>1B,99,27,
+A0218,Jimenez Ltd,Manufacturing,EMEA,201-1000,100M-1B,65,2,
+A0219,Hicks-Hill,Technology,LATAM,51-200,1M-10M,76,1,P039
+A0220,Baird-Sanchez,Retail,APAC,1001-5000,100M-1B,44,58,P030
+A0221,"Thomas, Lee and Greene",Retail,LATAM,5000+,<1M,0,65,
+A0222,"Suarez, Shields and Hill",Energy,APAC,201-1000,<1M,61,8,P018
+A0223,Morgan-French,Energy,APAC,201-1000,10M-100M,24,19,P016
+A0224,Hoover-Campbell,Technology,LATAM,201-1000,1M-10M,92,3,P019
+A0225,Monroe-Carpenter,Retail,LATAM,1001-5000,100M-1B,94,4,P037
+A0226,"Burns, Hernandez and Ryan",Manufacturing,APAC,51-200,>1B,81,100,P023
+A0227,Cook-Hines,Retail,EMEA,5000+,1M-10M,37,12,P017
+A0228,Gibson-Morris,Healthcare,APAC,1-50,1M-10M,45,28,
+A0229,Pollard and Sons,Retail,LATAM,201-1000,10M-100M,33,74,P008
+A0230,"Reyes, Chase and Jenkins",Logistics,North America,5000+,>1B,79,9,P013
+A0231,Garner-Thornton,Financial Services,LATAM,5000+,10M-100M,52,6,
+A0232,Hughes-Alvarado,Healthcare,EMEA,51-200,10M-100M,52,72,
+A0233,"Pollard, Simpson and Johnson",Logistics,EMEA,201-1000,1M-10M,99,10,P012
+A0234,"Sanford, Rivera and Garcia",Energy,North America,1-50,100M-1B,35,26,
+A0235,Garcia-Lozano,Healthcare,EMEA,1001-5000,<1M,16,78,P028
+A0236,Bowen Group,Public Sector,LATAM,1001-5000,100M-1B,0,4,P024
+A0237,"Booker, Jones and Harrington",Technology,APAC,5000+,1M-10M,2,86,P016
+A0238,Morgan-Schwartz,Manufacturing,APAC,201-1000,1M-10M,13,49,P020
+A0239,"Miller, Murphy and Craig",Healthcare,North America,1-50,10M-100M,37,58,
+A0240,"James, Stewart and Higgins",Energy,LATAM,51-200,10M-100M,62,45,
+A0241,Brennan-Johnson,Healthcare,LATAM,1-50,1M-10M,28,93,
+A0242,Young Ltd,Manufacturing,North America,5000+,>1B,21,15,P003
+A0243,Bright-Francis,Public Sector,APAC,5000+,>1B,6,76,
+A0244,Good-Hodges,Financial Services,North America,1-50,<1M,53,56,P036
+A0245,"Brennan, Wallace and Benson",Retail,LATAM,51-200,1M-10M,88,87,P020
+A0246,Williams Inc,Public Sector,North America,5000+,10M-100M,79,77,
+A0247,Howard-Jordan,Public Sector,North America,5000+,>1B,15,36,P007
+A0248,Schmidt PLC,Logistics,EMEA,5000+,1M-10M,99,33,
+A0249,"Sparks, Jackson and Miller",Manufacturing,APAC,1001-5000,10M-100M,20,5,P014
+A0250,Harvey-Allen,Logistics,APAC,51-200,<1M,1,85,P008
+A0251,"Thomas, Murray and King",Logistics,EMEA,1-50,>1B,9,92,
+A0252,Estrada-Nolan,Retail,EMEA,1001-5000,10M-100M,33,59,P012
+A0253,Santana-Byrd,Technology,APAC,201-1000,10M-100M,54,94,P003
+A0254,Jones LLC,Technology,EMEA,51-200,10M-100M,45,56,
+A0255,"Evans, Hayden and Vaughn",Retail,North America,201-1000,10M-100M,23,14,P030
+A0256,Bruce-Gonzalez,Retail,LATAM,1001-5000,100M-1B,83,21,P004
+A0257,Castaneda-Rodriguez,Healthcare,North America,1001-5000,>1B,61,72,P012
+A0258,Armstrong-Andrews,Public Sector,APAC,5000+,<1M,87,93,
+A0259,"Phillips, Spence and Barrett",Healthcare,LATAM,1001-5000,<1M,52,56,P017
+A0260,Smith-Grimes,Energy,North America,5000+,>1B,92,72,P022
+A0261,"Beltran, Lozano and Mcgee",Financial Services,LATAM,51-200,100M-1B,44,84,P025
+A0262,Parsons-Hall,Healthcare,North America,1-50,1M-10M,64,60,
+A0263,Robinson-Lee,Healthcare,North America,1001-5000,10M-100M,30,42,
+A0264,Byrd-Le,Technology,EMEA,5000+,100M-1B,51,30,P029
+A0265,"Becker, Taylor and Davis",Logistics,North America,1001-5000,100M-1B,40,15,
+A0266,"Lucas, Parker and Alexander",Technology,North America,1001-5000,100M-1B,4,71,P006
+A0267,"Diaz, Anderson and Browning",Retail,EMEA,1001-5000,10M-100M,46,6,
+A0268,Burgess-Thompson,Logistics,APAC,5000+,>1B,76,60,
+A0269,Buchanan LLC,Energy,LATAM,1-50,<1M,97,84,P022
+A0270,"Shaw, Nelson and Martin",Energy,APAC,5000+,>1B,47,89,P011
+A0271,Coffey-Phillips,Logistics,EMEA,1001-5000,<1M,32,78,P008
+A0272,Brock-Mcdonald,Public Sector,EMEA,1001-5000,1M-10M,91,43,P027
+A0273,Taylor and Sons,Technology,North America,1001-5000,100M-1B,84,75,
+A0274,"Ramsey, Whitney and Coffey",Healthcare,LATAM,1-50,>1B,94,6,P028
+A0275,"Diaz, Gibbs and Smith",Logistics,EMEA,5000+,1M-10M,93,16,P039
+A0276,"Martinez, Richardson and Curry",Energy,LATAM,1001-5000,>1B,88,97,P026
+A0277,Richards-Carson,Energy,APAC,1001-5000,1M-10M,17,52,P033
+A0278,Rodriguez-Hall,Retail,APAC,5000+,1M-10M,25,26,P019
+A0279,Harvey PLC,Energy,EMEA,51-200,>1B,69,88,P008
+A0280,Herman-Walker,Energy,LATAM,5000+,>1B,85,90,P035
+A0281,Reid Group,Retail,LATAM,1-50,>1B,13,3,P004
+A0282,"Turner, Ortiz and Taylor",Technology,EMEA,201-1000,1M-10M,36,87,P004
+A0283,Torres Group,Retail,EMEA,5000+,<1M,45,57,P036
+A0284,Davis PLC,Manufacturing,LATAM,51-200,>1B,100,89,P004
+A0285,Price LLC,Public Sector,LATAM,1001-5000,10M-100M,70,6,P017
+A0286,"Avery, Horton and Fernandez",Manufacturing,LATAM,51-200,10M-100M,96,75,P039
+A0287,"Newton, Moore and Perry",Manufacturing,EMEA,201-1000,100M-1B,22,87,P012
+A0288,Bass PLC,Financial Services,LATAM,1-50,100M-1B,35,71,P011
+A0289,Crosby-Ramirez,Retail,North America,201-1000,100M-1B,90,19,P021
+A0290,"Wood, Ramos and Sampson",Technology,APAC,1001-5000,>1B,70,45,P021
+A0291,Garcia-Jennings,Manufacturing,EMEA,5000+,<1M,100,64,P035
+A0292,"Winters, Newman and Brown",Public Sector,North America,201-1000,1M-10M,27,84,P024
+A0293,Lopez-Martinez,Retail,EMEA,5000+,>1B,60,71,
+A0294,Davis-Lewis,Technology,North America,201-1000,100M-1B,30,82,P040
+A0295,"Harper, Smith and Buchanan",Manufacturing,North America,201-1000,100M-1B,14,49,P019
+A0296,Zhang PLC,Technology,APAC,5000+,>1B,57,62,P013
+A0297,Jones PLC,Energy,North America,1-50,1M-10M,98,68,P005
+A0298,Willis and Sons,Manufacturing,EMEA,1001-5000,<1M,26,68,
+A0299,Schroeder-Kramer,Public Sector,North America,51-200,<1M,58,91,P006
+A0300,"Smith, Garrison and Thomas",Financial Services,North America,51-200,10M-100M,71,9,P015

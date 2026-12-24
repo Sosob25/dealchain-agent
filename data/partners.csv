@@ -1,0 +1,41 @@
+partner_id,name,type,region,tier,onboarding_date,kyc_status,wallet_address,historic_win_rate,avg_deal_cycle_days
+P001,"Rodriguez, Figueroa and Sanchez",reseller,LATAM,silver,2021-03-09,verified,0x8f68d9d9b0341314a5534ea92b26fa8adc30543f,0.453,38
+P002,"Garcia, Yang and Gardner",SI,LATAM,silver,2025-01-08,pending,0x6e743849e63f8101ac616f8fd0ba84a167fe482e,0.452,37
+P003,Johnson-Davis,SI,EMEA,bronze,2021-12-23,verified,0x52fee9715fc3391bdf82af289fecbb6a5e731089,0.181,48
+P004,"Guzman, Hoffman and Baldwin",SI,North America,gold,2025-12-18,verified,0xed13a32e97cc31667baf165d337643e7d80fdfed,0.503,28
+P005,"Barnes, Cole and Ramirez",technology,EMEA,silver,2020-01-21,verified,0xde206ec4bbca7330b0507e808d11d6f9901a954a,0.374,37
+P006,Wolfe LLC,technology,EMEA,gold,2022-05-13,verified,0xa45c17ff134eee52db9fa0d4af211849b3a47ed1,0.539,25
+P007,Lewis LLC,reseller,North America,bronze,2020-11-13,verified,0x52f27b81fb2058605ef05aa58dfbe32c262ec6ab,0.215,52
+P008,James LLC,reseller,LATAM,bronze,2022-12-04,pending,0xdd3d74c3035df4a6f8f1f2f416b598694b0e8bba,0.231,49
+P009,"Baker, Williams and Stevens",referral,APAC,gold,2021-01-22,verified,0xa1e8a5b83a6b296d43c957a8cfba4a91f34c20f9,0.588,28
+P010,Miller-Carter,technology,EMEA,platinum,2025-05-07,verified,0xb662bedec3cb78e127885c7de6e72d7cd4c737b3,0.674,18
+P011,"Mcclure, Ward and Lee",reseller,EMEA,bronze,2020-08-04,verified,0x26236570d6cf0e97f46ed8bce7476acbdef8e9a1,0.24,61
+P012,Stanley LLC,SI,North America,platinum,2020-09-04,verified,0x4575e4f6d7b0f31f003d9371f7459fbc249e9e6f,0.652,19
+P013,Delacruz Group,SI,North America,gold,2022-05-13,verified,0xb4acc908a1a06765e7228a9ec7d953e47c9a5757,0.53,25
+P014,Reid-Diaz,referral,APAC,silver,2023-02-24,verified,0xeb40f1b7cba7c13b49786b5b441318c237bf8413,0.362,35
+P015,Clark-Adams,referral,North America,gold,2025-10-24,failed,0xb2004fac10475f4d1179a2cf138699c6e49690f1,0.587,31
+P016,"Jones, Reid and Ferguson",SI,APAC,bronze,2022-01-30,failed,0xa22107943bb7aecaae68aed124b941bbf8710654,0.193,65
+P017,Ford LLC,reseller,APAC,bronze,2025-06-11,verified,0x9c2874f6df7651267a6c0141cdd0d7089770424e,0.248,47
+P018,"Hawkins, Cohen and Cameron",SI,EMEA,bronze,2026-08-07,pending,0x4063d1fa2e4b6777239b21cd5c40bd9ad775c6ed,0.317,54
+P019,Perez Inc,technology,EMEA,gold,2022-09-07,verified,0xd657e6fca2f2f51d1e02df1c49615a8fae7893a4,0.512,22
+P020,Adams-Clark,technology,North America,bronze,2024-10-28,verified,0xcb1240505636a2296a793a7ae7481ff4fb74fd16,0.23,56
+P021,"Edwards, Rios and Foster",referral,North America,bronze,2025-06-20,verified,0xfa49ab097e4c95a9abadaea479b14b228f8ed4d7,0.293,57
+P022,Thomas-Taylor,reseller,LATAM,silver,2026-05-03,verified,0xf2fdbffc5c087aa9df130e8e31de462f471e27ab,0.462,39
+P023,"Ryan, Burgess and Patterson",SI,LATAM,silver,2024-12-17,verified,0xad9f4b3735f5ea04ffd13af05fc3d89d3cc94ff8,0.442,34
+P024,Cox-Osborn,reseller,EMEA,silver,2021-03-05,verified,0x0c3520b8b7c818f0cd87f076a7e11914a85f8791,0.428,46
+P025,"Snyder, Campos and Callahan",SI,LATAM,silver,2021-04-19,verified,0x7357616a52e1d11bc898515acdbf9593a31d5c9c,0.448,45
+P026,"Moore, Becker and Carlson",reseller,APAC,bronze,2023-04-10,verified,0x04ce522a1bf1867245f9e2c0176963851a9843f0,0.209,53
+P027,Carlson-Mcdonald,SI,APAC,silver,2022-02-20,verified,0x41762838a56b671566a46f2f7b561661db3c1a83,0.439,38
+P028,"Valencia, Smith and Le",SI,EMEA,platinum,2025-10-19,verified,0x1422c1fa799aeaf5f577ac9517054af1969fb0e9,0.65,19
+P029,"Potter, Mack and Peterson",technology,EMEA,silver,2022-06-30,verified,0xf7cdf1a0bf895e6ca0a55864df921ae4aa2b18a5,0.348,44
+P030,Moore-Smith,reseller,LATAM,silver,2026-02-21,verified,0x804f5c3f24c88b8ae9922b9eb05bf9cc33fce3a9,0.392,45
+P031,"Baker, Mason and White",referral,LATAM,gold,2020-11-26,verified,0x86239d075eb811278d1edee66561351b520e7dc7,0.566,22
+P032,"Evans, Fowler and Lynch",reseller,APAC,gold,2021-04-19,verified,0x32f96c313a91d78a9b40592a85f8c80d065b513a,0.495,30
+P033,Farmer-Ryan,referral,EMEA,bronze,2026-08-16,verified,0x08d2c7bac1c74030e8f84c35cd515ebe6f77e8cb,0.191,52
+P034,"Sellers, George and Burns",referral,APAC,platinum,2020-12-13,verified,0x1547b277be96ac0a68b20da723a5f0275712554f,0.624,12
+P035,Koch-Decker,technology,LATAM,platinum,2022-08-13,verified,0xe1cb39bf3212bfcffab8442bb253fc37597f2e16,0.735,17
+P036,Brown PLC,technology,LATAM,silver,2020-09-01,verified,0xd1fa7a5eca2f6e01225b5fed4a824882f2ab9d9d,0.334,33
+P037,Dennis Inc,referral,EMEA,platinum,2026-06-21,verified,0xc6a7a4f7ca41077395bbdf258574314693d2595c,0.7,18
+P038,"Cannon, Anderson and Alvarez",technology,LATAM,bronze,2024-09-04,verified,0xe716739049da401245600854678d99215f852960,0.185,57
+P039,Baker PLC,technology,LATAM,gold,2023-08-07,verified,0x2e2e569d98879705164eda94af93078bc6d39b37,0.539,27
+P040,Hickman Ltd,SI,LATAM,gold,2025-11-13,verified,0x897dbb88f76f788adac47f44ffcbb778eb498e65,0.588,23

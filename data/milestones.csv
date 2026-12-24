@@ -1,0 +1,1820 @@
+deal_id,milestone_no,description,percent_of_value,status
+D0001,1,Contract execution & onboarding,28,paid
+D0001,2,Phase 1 delivery,28,paid
+D0001,3,Phase 2 delivery,30,in_progress
+D0001,4,Final acceptance & closeout,14,attested
+D0002,1,Contract execution & onboarding,63,in_progress
+D0002,2,Delivery & final acceptance,37,pending
+D0003,1,Contract execution & onboarding,31,pending
+D0003,2,Phase 1 delivery,24,pending
+D0003,3,Phase 2 delivery,20,pending
+D0003,4,Final acceptance & closeout,25,pending
+D0004,1,Contract execution & onboarding,31,pending
+D0004,2,Mid-point delivery checkpoint,27,in_progress
+D0004,3,Final acceptance & closeout,42,in_progress
+D0005,1,Contract execution & onboarding,19,pending
+D0005,2,Phase 1 delivery,33,pending
+D0005,3,Phase 2 delivery,18,pending
+D0005,4,Final acceptance & closeout,30,pending
+D0006,1,Contract execution & onboarding,55,pending
+D0006,2,Delivery & final acceptance,45,attested
+D0007,1,Contract execution & onboarding,34,pending
+D0007,2,Phase 1 delivery,20,pending
+D0007,3,Phase 2 delivery,19,pending
+D0007,4,Final acceptance & closeout,27,pending
+D0008,1,Contract execution & onboarding,52,pending
+D0008,2,Delivery & final acceptance,48,pending
+D0009,1,Contract execution & onboarding,40,pending
+D0009,2,Phase 1 delivery,20,pending
+D0009,3,Phase 2 delivery,25,pending
+D0009,4,Final acceptance & closeout,15,pending
+D0010,1,Contract execution & onboarding,42,pending
+D0010,2,Mid-point delivery checkpoint,30,pending
+D0010,3,Final acceptance & closeout,28,pending
+D0011,1,Contract execution & onboarding,42,paid
+D0011,2,Mid-point delivery checkpoint,36,attested
+D0011,3,Final acceptance & closeout,22,pending
+D0012,1,Contract execution & onboarding,29,pending
+D0012,2,Phase 1 delivery,16,pending
+D0012,3,Phase 2 delivery,22,attested
+D0012,4,Final acceptance & closeout,33,pending
+D0013,1,Contract execution & onboarding,21,paid
+D0013,2,Mid-point delivery checkpoint,39,in_progress
+D0013,3,Final acceptance & closeout,40,attested
+D0014,1,Contract execution & onboarding,36,attested
+D0014,2,Mid-point delivery checkpoint,32,attested
+D0014,3,Final acceptance & closeout,32,paid
+D0015,1,Contract execution & onboarding,69,pending
+D0015,2,Delivery & final acceptance,31,pending
+D0016,1,Contract execution & onboarding,24,pending
+D0016,2,Phase 1 delivery,12,pending
+D0016,3,Phase 2 delivery,33,pending
+D0016,4,Final acceptance & closeout,31,pending
+D0017,1,Contract execution & onboarding,42,pending
+D0017,2,Delivery & final acceptance,58,pending
+D0018,1,Contract execution & onboarding,35,pending
+D0018,2,Delivery & final acceptance,65,pending
+D0019,1,Contract execution & onboarding,26,pending
+D0019,2,Mid-point delivery checkpoint,32,pending
+D0019,3,Final acceptance & closeout,42,pending
+D0020,1,Contract execution & onboarding,35,pending
+D0020,2,Phase 1 delivery,15,in_progress
+D0020,3,Phase 2 delivery,20,in_progress
+D0020,4,Final acceptance & closeout,30,attested
+D0021,1,Contract execution & onboarding,39,attested
+D0021,2,Mid-point delivery checkpoint,27,pending
+D0021,3,Final acceptance & closeout,34,pending
+D0022,1,Contract execution & onboarding,31,pending
+D0022,2,Phase 1 delivery,16,pending
+D0022,3,Phase 2 delivery,18,pending
+D0022,4,Final acceptance & closeout,35,pending
+D0023,1,Contract execution & onboarding,19,pending
+D0023,2,Mid-point delivery checkpoint,37,pending
+D0023,3,Final acceptance & closeout,44,pending
+D0024,1,Contract execution & onboarding,17,paid
+D0024,2,Phase 1 delivery,32,in_progress
+D0024,3,Phase 2 delivery,25,attested
+D0024,4,Final acceptance & closeout,26,paid
+D0025,1,Contract execution & onboarding,35,pending
+D0025,2,Phase 1 delivery,25,pending
+D0025,3,Phase 2 delivery,21,pending
+D0025,4,Final acceptance & closeout,19,pending
+D0026,1,Contract execution & onboarding,50,pending
+D0026,2,Delivery & final acceptance,50,pending
+D0027,1,Contract execution & onboarding,52,pending
+D0027,2,Delivery & final acceptance,48,pending
+D0028,1,Contract execution & onboarding,34,pending
+D0028,2,Mid-point delivery checkpoint,41,pending
+D0028,3,Final acceptance & closeout,25,pending
+D0029,1,Contract execution & onboarding,51,in_progress
+D0029,2,Delivery & final acceptance,49,attested
+D0030,1,Contract execution & onboarding,22,paid
+D0030,2,Phase 1 delivery,16,attested
+D0030,3,Phase 2 delivery,20,paid
+D0030,4,Final acceptance & closeout,42,paid
+D0031,1,Contract execution & onboarding,68,in_progress
+D0031,2,Delivery & final acceptance,32,paid
+D0032,1,Contract execution & onboarding,29,pending
+D0032,2,Phase 1 delivery,23,pending
+D0032,3,Phase 2 delivery,16,pending
+D0032,4,Final acceptance & closeout,32,pending
+D0033,1,Contract execution & onboarding,21,attested
+D0033,2,Phase 1 delivery,18,in_progress
+D0033,3,Phase 2 delivery,39,pending
+D0033,4,Final acceptance & closeout,22,pending
+D0034,1,Contract execution & onboarding,31,pending
+D0034,2,Phase 1 delivery,15,pending
+D0034,3,Phase 2 delivery,32,pending
+D0034,4,Final acceptance & closeout,22,pending
+D0035,1,Contract execution & onboarding,15,in_progress
+D0035,2,Phase 1 delivery,32,in_progress
+D0035,3,Phase 2 delivery,23,in_progress
+D0035,4,Final acceptance & closeout,30,in_progress
+D0036,1,Contract execution & onboarding,54,in_progress
+D0036,2,Delivery & final acceptance,46,in_progress
+D0037,1,Contract execution & onboarding,25,attested
+D0037,2,Mid-point delivery checkpoint,28,paid
+D0037,3,Final acceptance & closeout,47,in_progress
+D0038,1,Contract execution & onboarding,42,pending
+D0038,2,Delivery & final acceptance,58,in_progress
+D0039,1,Contract execution & onboarding,19,in_progress
+D0039,2,Phase 1 delivery,21,in_progress
+D0039,3,Phase 2 delivery,22,pending
+D0039,4,Final acceptance & closeout,38,pending
+D0040,1,Contract execution & onboarding,20,pending
+D0040,2,Mid-point delivery checkpoint,39,pending
+D0040,3,Final acceptance & closeout,41,pending
+D0041,1,Contract execution & onboarding,66,paid
+D0041,2,Delivery & final acceptance,34,pending
+D0042,1,Contract execution & onboarding,63,pending
+D0042,2,Delivery & final acceptance,37,pending
+D0043,1,Contract execution & onboarding,52,pending
+D0043,2,Delivery & final acceptance,48,attested
+D0044,1,Contract execution & onboarding,35,pending
+D0044,2,Delivery & final acceptance,65,pending
+D0045,1,Contract execution & onboarding,13,in_progress
+D0045,2,Phase 1 delivery,36,pending
+D0045,3,Phase 2 delivery,36,in_progress
+D0045,4,Final acceptance & closeout,15,pending
+D0046,1,Contract execution & onboarding,32,attested
+D0046,2,Mid-point delivery checkpoint,35,attested
+D0046,3,Final acceptance & closeout,33,attested
+D0047,1,Contract execution & onboarding,28,in_progress
+D0047,2,Phase 1 delivery,26,attested
+D0047,3,Phase 2 delivery,15,paid
+D0047,4,Final acceptance & closeout,31,paid
+D0048,1,Contract execution & onboarding,41,attested
+D0048,2,Delivery & final acceptance,59,attested
+D0049,1,Contract execution & onboarding,36,pending
+D0049,2,Mid-point delivery checkpoint,22,pending
+D0049,3,Final acceptance & closeout,42,pending
+D0050,1,Contract execution & onboarding,31,pending
+D0050,2,Mid-point delivery checkpoint,32,attested
+D0050,3,Final acceptance & closeout,37,pending
+D0051,1,Contract execution & onboarding,33,pending
+D0051,2,Mid-point delivery checkpoint,43,pending
+D0051,3,Final acceptance & closeout,24,pending
+D0052,1,Contract execution & onboarding,56,attested
+D0052,2,Delivery & final acceptance,44,paid
+D0053,1,Contract execution & onboarding,16,paid
+D0053,2,Phase 1 delivery,22,attested
+D0053,3,Phase 2 delivery,33,paid
+D0053,4,Final acceptance & closeout,29,attested
+D0054,1,Contract execution & onboarding,30,paid
+D0054,2,Mid-point delivery checkpoint,37,in_progress
+D0054,3,Final acceptance & closeout,33,pending
+D0055,1,Contract execution & onboarding,66,pending
+D0055,2,Delivery & final acceptance,34,pending
+D0056,1,Contract execution & onboarding,42,paid
+D0056,2,Delivery & final acceptance,58,attested
+D0057,1,Contract execution & onboarding,40,in_progress
+D0057,2,Delivery & final acceptance,60,pending
+D0058,1,Contract execution & onboarding,49,pending
+D0058,2,Mid-point delivery checkpoint,22,pending
+D0058,3,Final acceptance & closeout,29,pending
+D0059,1,Contract execution & onboarding,29,paid
+D0059,2,Mid-point delivery checkpoint,28,paid
+D0059,3,Final acceptance & closeout,43,in_progress
+D0060,1,Contract execution & onboarding,32,pending
+D0060,2,Phase 1 delivery,20,pending
+D0060,3,Phase 2 delivery,24,pending
+D0060,4,Final acceptance & closeout,24,pending
+D0061,1,Contract execution & onboarding,21,paid
+D0061,2,Phase 1 delivery,24,attested
+D0061,3,Phase 2 delivery,27,pending
+D0061,4,Final acceptance & closeout,28,paid
+D0062,1,Contract execution & onboarding,47,pending
+D0062,2,Delivery & final acceptance,53,pending
+D0063,1,Contract execution & onboarding,25,pending
+D0063,2,Mid-point delivery checkpoint,39,pending
+D0063,3,Final acceptance & closeout,36,pending
+D0064,1,Contract execution & onboarding,55,pending
+D0064,2,Delivery & final acceptance,45,pending
+D0065,1,Contract execution & onboarding,30,in_progress
+D0065,2,Phase 1 delivery,28,in_progress
+D0065,3,Phase 2 delivery,15,paid
+D0065,4,Final acceptance & closeout,27,paid
+D0066,1,Contract execution & onboarding,37,pending
+D0066,2,Mid-point delivery checkpoint,36,pending
+D0066,3,Final acceptance & closeout,27,pending
+D0067,1,Contract execution & onboarding,51,in_progress
+D0067,2,Delivery & final acceptance,49,paid
+D0068,1,Contract execution & onboarding,38,in_progress
+D0068,2,Delivery & final acceptance,62,in_progress
+D0069,1,Contract execution & onboarding,30,in_progress
+D0069,2,Phase 1 delivery,20,paid
+D0069,3,Phase 2 delivery,28,paid
+D0069,4,Final acceptance & closeout,22,attested
+D0070,1,Contract execution & onboarding,21,pending
+D0070,2,Phase 1 delivery,31,in_progress
+D0070,3,Phase 2 delivery,29,pending
+D0070,4,Final acceptance & closeout,19,in_progress
+D0071,1,Contract execution & onboarding,17,pending
+D0071,2,Phase 1 delivery,23,in_progress
+D0071,3,Phase 2 delivery,23,pending
+D0071,4,Final acceptance & closeout,37,in_progress
+D0072,1,Contract execution & onboarding,43,pending
+D0072,2,Mid-point delivery checkpoint,33,pending
+D0072,3,Final acceptance & closeout,24,pending
+D0073,1,Contract execution & onboarding,41,pending
+D0073,2,Delivery & final acceptance,59,pending
+D0074,1,Contract execution & onboarding,13,paid
+D0074,2,Phase 1 delivery,21,in_progress
+D0074,3,Phase 2 delivery,31,paid
+D0074,4,Final acceptance & closeout,35,attested
+D0075,1,Contract execution & onboarding,26,in_progress
+D0075,2,Phase 1 delivery,30,pending
+D0075,3,Phase 2 delivery,15,pending
+D0075,4,Final acceptance & closeout,29,pending
+D0076,1,Contract execution & onboarding,36,pending
+D0076,2,Phase 1 delivery,24,pending
+D0076,3,Phase 2 delivery,21,pending
+D0076,4,Final acceptance & closeout,19,attested
+D0077,1,Contract execution & onboarding,48,pending
+D0077,2,Delivery & final acceptance,52,pending
+D0078,1,Contract execution & onboarding,27,attested
+D0078,2,Phase 1 delivery,27,paid
+D0078,3,Phase 2 delivery,32,pending
+D0078,4,Final acceptance & closeout,14,attested
+D0079,1,Contract execution & onboarding,45,attested
+D0079,2,Mid-point delivery checkpoint,30,attested
+D0079,3,Final acceptance & closeout,25,in_progress
+D0080,1,Contract execution & onboarding,18,in_progress
+D0080,2,Phase 1 delivery,27,pending
+D0080,3,Phase 2 delivery,37,in_progress
+D0080,4,Final acceptance & closeout,18,pending
+D0081,1,Contract execution & onboarding,36,in_progress
+D0081,2,Phase 1 delivery,14,paid
+D0081,3,Phase 2 delivery,18,paid
+D0081,4,Final acceptance & closeout,32,attested
+D0082,1,Contract execution & onboarding,53,in_progress
+D0082,2,Delivery & final acceptance,47,pending
+D0083,1,Contract execution & onboarding,21,pending
+D0083,2,Phase 1 delivery,25,pending
+D0083,3,Phase 2 delivery,24,pending
+D0083,4,Final acceptance & closeout,30,pending
+D0084,1,Contract execution & onboarding,40,in_progress
+D0084,2,Mid-point delivery checkpoint,27,attested
+D0084,3,Final acceptance & closeout,33,pending
+D0085,1,Contract execution & onboarding,32,pending
+D0085,2,Phase 1 delivery,22,pending
+D0085,3,Phase 2 delivery,18,in_progress
+D0085,4,Final acceptance & closeout,28,pending
+D0086,1,Contract execution & onboarding,32,pending
+D0086,2,Delivery & final acceptance,68,pending
+D0087,1,Contract execution & onboarding,27,pending
+D0087,2,Phase 1 delivery,26,pending
+D0087,3,Phase 2 delivery,27,pending
+D0087,4,Final acceptance & closeout,20,pending
+D0088,1,Contract execution & onboarding,25,pending
+D0088,2,Phase 1 delivery,17,pending
+D0088,3,Phase 2 delivery,20,pending
+D0088,4,Final acceptance & closeout,38,in_progress
+D0089,1,Contract execution & onboarding,27,pending
+D0089,2,Phase 1 delivery,27,pending
+D0089,3,Phase 2 delivery,28,pending
+D0089,4,Final acceptance & closeout,18,pending
+D0090,1,Contract execution & onboarding,38,pending
+D0090,2,Mid-point delivery checkpoint,25,pending
+D0090,3,Final acceptance & closeout,37,pending
+D0091,1,Contract execution & onboarding,15,attested
+D0091,2,Phase 1 delivery,20,paid
+D0091,3,Phase 2 delivery,31,paid
+D0091,4,Final acceptance & closeout,34,attested
+D0092,1,Contract execution & onboarding,14,in_progress
+D0092,2,Phase 1 delivery,38,in_progress
+D0092,3,Phase 2 delivery,15,pending
+D0092,4,Final acceptance & closeout,33,pending
+D0093,1,Contract execution & onboarding,31,pending
+D0093,2,Mid-point delivery checkpoint,42,pending
+D0093,3,Final acceptance & closeout,27,pending
+D0094,1,Contract execution & onboarding,29,pending
+D0094,2,Mid-point delivery checkpoint,31,pending
+D0094,3,Final acceptance & closeout,40,pending
+D0095,1,Contract execution & onboarding,45,pending
+D0095,2,Mid-point delivery checkpoint,25,pending
+D0095,3,Final acceptance & closeout,30,pending
+D0096,1,Contract execution & onboarding,32,in_progress
+D0096,2,Mid-point delivery checkpoint,41,pending
+D0096,3,Final acceptance & closeout,27,pending
+D0097,1,Contract execution & onboarding,18,pending
+D0097,2,Phase 1 delivery,27,paid
+D0097,3,Phase 2 delivery,32,attested
+D0097,4,Final acceptance & closeout,23,paid
+D0098,1,Contract execution & onboarding,37,pending
+D0098,2,Mid-point delivery checkpoint,42,pending
+D0098,3,Final acceptance & closeout,21,pending
+D0099,1,Contract execution & onboarding,48,pending
+D0099,2,Delivery & final acceptance,52,pending
+D0100,1,Contract execution & onboarding,31,attested
+D0100,2,Phase 1 delivery,25,in_progress
+D0100,3,Phase 2 delivery,23,paid
+D0100,4,Final acceptance & closeout,21,attested
+D0101,1,Contract execution & onboarding,35,pending
+D0101,2,Mid-point delivery checkpoint,39,pending
+D0101,3,Final acceptance & closeout,26,pending
+D0102,1,Contract execution & onboarding,30,pending
+D0102,2,Delivery & final acceptance,70,in_progress
+D0103,1,Contract execution & onboarding,33,pending
+D0103,2,Delivery & final acceptance,67,pending
+D0104,1,Contract execution & onboarding,35,paid
+D0104,2,Mid-point delivery checkpoint,42,attested
+D0104,3,Final acceptance & closeout,23,paid
+D0105,1,Contract execution & onboarding,35,pending
+D0105,2,Mid-point delivery checkpoint,28,pending
+D0105,3,Final acceptance & closeout,37,pending
+D0106,1,Contract execution & onboarding,33,in_progress
+D0106,2,Delivery & final acceptance,67,pending
+D0107,1,Contract execution & onboarding,32,pending
+D0107,2,Phase 1 delivery,31,pending
+D0107,3,Phase 2 delivery,21,pending
+D0107,4,Final acceptance & closeout,16,pending
+D0108,1,Contract execution & onboarding,44,in_progress
+D0108,2,Mid-point delivery checkpoint,31,in_progress
+D0108,3,Final acceptance & closeout,25,pending
+D0109,1,Contract execution & onboarding,15,attested
+D0109,2,Phase 1 delivery,28,paid
+D0109,3,Phase 2 delivery,39,in_progress
+D0109,4,Final acceptance & closeout,18,attested
+D0110,1,Contract execution & onboarding,47,attested
+D0110,2,Delivery & final acceptance,53,attested
+D0111,1,Contract execution & onboarding,27,paid
+D0111,2,Mid-point delivery checkpoint,27,attested
+D0111,3,Final acceptance & closeout,46,attested
+D0112,1,Contract execution & onboarding,37,in_progress
+D0112,2,Mid-point delivery checkpoint,27,in_progress
+D0112,3,Final acceptance & closeout,36,pending
+D0113,1,Contract execution & onboarding,27,attested
+D0113,2,Mid-point delivery checkpoint,43,pending
+D0113,3,Final acceptance & closeout,30,attested
+D0114,1,Contract execution & onboarding,34,pending
+D0114,2,Mid-point delivery checkpoint,25,pending
+D0114,3,Final acceptance & closeout,41,pending
+D0115,1,Contract execution & onboarding,23,in_progress
+D0115,2,Phase 1 delivery,19,in_progress
+D0115,3,Phase 2 delivery,29,attested
+D0115,4,Final acceptance & closeout,29,attested
+D0116,1,Contract execution & onboarding,53,pending
+D0116,2,Delivery & final acceptance,47,in_progress
+D0117,1,Contract execution & onboarding,32,pending
+D0117,2,Phase 1 delivery,14,in_progress
+D0117,3,Phase 2 delivery,28,pending
+D0117,4,Final acceptance & closeout,26,in_progress
+D0118,1,Contract execution & onboarding,23,pending
+D0118,2,Phase 1 delivery,27,pending
+D0118,3,Phase 2 delivery,22,pending
+D0118,4,Final acceptance & closeout,28,pending
+D0119,1,Contract execution & onboarding,27,in_progress
+D0119,2,Mid-point delivery checkpoint,38,pending
+D0119,3,Final acceptance & closeout,35,pending
+D0120,1,Contract execution & onboarding,57,in_progress
+D0120,2,Delivery & final acceptance,43,pending
+D0121,1,Contract execution & onboarding,38,pending
+D0121,2,Mid-point delivery checkpoint,16,pending
+D0121,3,Final acceptance & closeout,46,pending
+D0122,1,Contract execution & onboarding,44,pending
+D0122,2,Delivery & final acceptance,56,in_progress
+D0123,1,Contract execution & onboarding,22,pending
+D0123,2,Phase 1 delivery,17,attested
+D0123,3,Phase 2 delivery,30,pending
+D0123,4,Final acceptance & closeout,31,in_progress
+D0124,1,Contract execution & onboarding,55,pending
+D0124,2,Delivery & final acceptance,45,pending
+D0125,1,Contract execution & onboarding,62,paid
+D0125,2,Delivery & final acceptance,38,attested
+D0126,1,Contract execution & onboarding,40,in_progress
+D0126,2,Mid-point delivery checkpoint,37,pending
+D0126,3,Final acceptance & closeout,23,in_progress
+D0127,1,Contract execution & onboarding,42,in_progress
+D0127,2,Mid-point delivery checkpoint,35,attested
+D0127,3,Final acceptance & closeout,23,pending
+D0128,1,Contract execution & onboarding,51,paid
+D0128,2,Delivery & final acceptance,49,attested
+D0129,1,Contract execution & onboarding,29,pending
+D0129,2,Phase 1 delivery,35,pending
+D0129,3,Phase 2 delivery,14,pending
+D0129,4,Final acceptance & closeout,22,pending
+D0130,1,Contract execution & onboarding,24,attested
+D0130,2,Phase 1 delivery,29,paid
+D0130,3,Phase 2 delivery,22,attested
+D0130,4,Final acceptance & closeout,25,attested
+D0131,1,Contract execution & onboarding,48,pending
+D0131,2,Delivery & final acceptance,52,pending
+D0132,1,Contract execution & onboarding,35,pending
+D0132,2,Delivery & final acceptance,65,pending
+D0133,1,Contract execution & onboarding,13,attested
+D0133,2,Phase 1 delivery,37,pending
+D0133,3,Phase 2 delivery,34,pending
+D0133,4,Final acceptance & closeout,16,pending
+D0134,1,Contract execution & onboarding,37,pending
+D0134,2,Delivery & final acceptance,63,pending
+D0135,1,Contract execution & onboarding,52,paid
+D0135,2,Mid-point delivery checkpoint,26,attested
+D0135,3,Final acceptance & closeout,22,attested
+D0136,1,Contract execution & onboarding,17,pending
+D0136,2,Phase 1 delivery,34,pending
+D0136,3,Phase 2 delivery,25,pending
+D0136,4,Final acceptance & closeout,24,pending
+D0137,1,Contract execution & onboarding,52,pending
+D0137,2,Mid-point delivery checkpoint,27,pending
+D0137,3,Final acceptance & closeout,21,pending
+D0138,1,Contract execution & onboarding,51,in_progress
+D0138,2,Delivery & final acceptance,49,pending
+D0139,1,Contract execution & onboarding,42,paid
+D0139,2,Mid-point delivery checkpoint,27,attested
+D0139,3,Final acceptance & closeout,31,paid
+D0140,1,Contract execution & onboarding,57,pending
+D0140,2,Delivery & final acceptance,43,pending
+D0141,1,Contract execution & onboarding,45,in_progress
+D0141,2,Delivery & final acceptance,55,pending
+D0142,1,Contract execution & onboarding,37,attested
+D0142,2,Delivery & final acceptance,63,pending
+D0143,1,Contract execution & onboarding,28,pending
+D0143,2,Mid-point delivery checkpoint,24,pending
+D0143,3,Final acceptance & closeout,48,pending
+D0144,1,Contract execution & onboarding,20,pending
+D0144,2,Phase 1 delivery,31,pending
+D0144,3,Phase 2 delivery,24,pending
+D0144,4,Final acceptance & closeout,25,pending
+D0145,1,Contract execution & onboarding,50,paid
+D0145,2,Mid-point delivery checkpoint,26,paid
+D0145,3,Final acceptance & closeout,24,paid
+D0146,1,Contract execution & onboarding,46,pending
+D0146,2,Delivery & final acceptance,54,pending
+D0147,1,Contract execution & onboarding,26,attested
+D0147,2,Mid-point delivery checkpoint,27,attested
+D0147,3,Final acceptance & closeout,47,paid
+D0148,1,Contract execution & onboarding,37,pending
+D0148,2,Mid-point delivery checkpoint,32,in_progress
+D0148,3,Final acceptance & closeout,31,pending
+D0149,1,Contract execution & onboarding,26,attested
+D0149,2,Phase 1 delivery,19,attested
+D0149,3,Phase 2 delivery,27,paid
+D0149,4,Final acceptance & closeout,28,paid
+D0150,1,Contract execution & onboarding,30,in_progress
+D0150,2,Phase 1 delivery,18,pending
+D0150,3,Phase 2 delivery,24,pending
+D0150,4,Final acceptance & closeout,28,in_progress
+D0151,1,Contract execution & onboarding,33,in_progress
+D0151,2,Mid-point delivery checkpoint,41,in_progress
+D0151,3,Final acceptance & closeout,26,pending
+D0152,1,Contract execution & onboarding,28,in_progress
+D0152,2,Phase 1 delivery,30,pending
+D0152,3,Phase 2 delivery,23,pending
+D0152,4,Final acceptance & closeout,19,pending
+D0153,1,Contract execution & onboarding,29,in_progress
+D0153,2,Phase 1 delivery,26,in_progress
+D0153,3,Phase 2 delivery,23,pending
+D0153,4,Final acceptance & closeout,22,in_progress
+D0154,1,Contract execution & onboarding,35,attested
+D0154,2,Delivery & final acceptance,65,paid
+D0155,1,Contract execution & onboarding,23,pending
+D0155,2,Mid-point delivery checkpoint,36,pending
+D0155,3,Final acceptance & closeout,41,pending
+D0156,1,Contract execution & onboarding,23,paid
+D0156,2,Phase 1 delivery,28,paid
+D0156,3,Phase 2 delivery,20,paid
+D0156,4,Final acceptance & closeout,29,attested
+D0157,1,Contract execution & onboarding,21,pending
+D0157,2,Mid-point delivery checkpoint,40,pending
+D0157,3,Final acceptance & closeout,39,pending
+D0158,1,Contract execution & onboarding,49,pending
+D0158,2,Mid-point delivery checkpoint,25,pending
+D0158,3,Final acceptance & closeout,26,pending
+D0159,1,Contract execution & onboarding,38,pending
+D0159,2,Mid-point delivery checkpoint,24,pending
+D0159,3,Final acceptance & closeout,38,pending
+D0160,1,Contract execution & onboarding,20,pending
+D0160,2,Mid-point delivery checkpoint,45,attested
+D0160,3,Final acceptance & closeout,35,paid
+D0161,1,Contract execution & onboarding,39,pending
+D0161,2,Mid-point delivery checkpoint,43,in_progress
+D0161,3,Final acceptance & closeout,18,pending
+D0162,1,Contract execution & onboarding,67,attested
+D0162,2,Delivery & final acceptance,33,in_progress
+D0163,1,Contract execution & onboarding,25,pending
+D0163,2,Phase 1 delivery,18,pending
+D0163,3,Phase 2 delivery,19,pending
+D0163,4,Final acceptance & closeout,38,pending
+D0164,1,Contract execution & onboarding,46,in_progress
+D0164,2,Mid-point delivery checkpoint,36,pending
+D0164,3,Final acceptance & closeout,18,in_progress
+D0165,1,Contract execution & onboarding,30,pending
+D0165,2,Delivery & final acceptance,70,pending
+D0166,1,Contract execution & onboarding,39,paid
+D0166,2,Delivery & final acceptance,61,attested
+D0167,1,Contract execution & onboarding,23,pending
+D0167,2,Phase 1 delivery,22,pending
+D0167,3,Phase 2 delivery,33,pending
+D0167,4,Final acceptance & closeout,22,pending
+D0168,1,Contract execution & onboarding,47,paid
+D0168,2,Delivery & final acceptance,53,attested
+D0169,1,Contract execution & onboarding,40,attested
+D0169,2,Mid-point delivery checkpoint,35,attested
+D0169,3,Final acceptance & closeout,25,attested
+D0170,1,Contract execution & onboarding,24,pending
+D0170,2,Phase 1 delivery,15,pending
+D0170,3,Phase 2 delivery,31,pending
+D0170,4,Final acceptance & closeout,30,pending
+D0171,1,Contract execution & onboarding,30,paid
+D0171,2,Mid-point delivery checkpoint,38,attested
+D0171,3,Final acceptance & closeout,32,in_progress
+D0172,1,Contract execution & onboarding,31,in_progress
+D0172,2,Mid-point delivery checkpoint,29,pending
+D0172,3,Final acceptance & closeout,40,pending
+D0173,1,Contract execution & onboarding,51,pending
+D0173,2,Delivery & final acceptance,49,pending
+D0174,1,Contract execution & onboarding,33,pending
+D0174,2,Mid-point delivery checkpoint,31,pending
+D0174,3,Final acceptance & closeout,36,attested
+D0175,1,Contract execution & onboarding,38,in_progress
+D0175,2,Mid-point delivery checkpoint,36,pending
+D0175,3,Final acceptance & closeout,26,pending
+D0176,1,Contract execution & onboarding,45,paid
+D0176,2,Delivery & final acceptance,55,in_progress
+D0177,1,Contract execution & onboarding,41,paid
+D0177,2,Mid-point delivery checkpoint,37,attested
+D0177,3,Final acceptance & closeout,22,pending
+D0178,1,Contract execution & onboarding,29,pending
+D0178,2,Phase 1 delivery,24,pending
+D0178,3,Phase 2 delivery,17,pending
+D0178,4,Final acceptance & closeout,30,pending
+D0179,1,Contract execution & onboarding,36,pending
+D0179,2,Mid-point delivery checkpoint,25,pending
+D0179,3,Final acceptance & closeout,39,pending
+D0180,1,Contract execution & onboarding,38,paid
+D0180,2,Delivery & final acceptance,62,attested
+D0181,1,Contract execution & onboarding,45,pending
+D0181,2,Delivery & final acceptance,55,pending
+D0182,1,Contract execution & onboarding,34,attested
+D0182,2,Phase 1 delivery,31,in_progress
+D0182,3,Phase 2 delivery,18,in_progress
+D0182,4,Final acceptance & closeout,17,paid
+D0183,1,Contract execution & onboarding,29,pending
+D0183,2,Phase 1 delivery,21,pending
+D0183,3,Phase 2 delivery,23,pending
+D0183,4,Final acceptance & closeout,27,pending
+D0184,1,Contract execution & onboarding,32,in_progress
+D0184,2,Phase 1 delivery,24,in_progress
+D0184,3,Phase 2 delivery,24,pending
+D0184,4,Final acceptance & closeout,20,pending
+D0185,1,Contract execution & onboarding,52,pending
+D0185,2,Delivery & final acceptance,48,pending
+D0186,1,Contract execution & onboarding,23,in_progress
+D0186,2,Phase 1 delivery,15,in_progress
+D0186,3,Phase 2 delivery,20,in_progress
+D0186,4,Final acceptance & closeout,42,in_progress
+D0187,1,Contract execution & onboarding,59,pending
+D0187,2,Delivery & final acceptance,41,pending
+D0188,1,Contract execution & onboarding,47,paid
+D0188,2,Delivery & final acceptance,53,paid
+D0189,1,Contract execution & onboarding,37,in_progress
+D0189,2,Mid-point delivery checkpoint,30,paid
+D0189,3,Final acceptance & closeout,33,paid
+D0190,1,Contract execution & onboarding,23,pending
+D0190,2,Phase 1 delivery,26,pending
+D0190,3,Phase 2 delivery,14,pending
+D0190,4,Final acceptance & closeout,37,pending
+D0191,1,Contract execution & onboarding,20,attested
+D0191,2,Mid-point delivery checkpoint,44,in_progress
+D0191,3,Final acceptance & closeout,36,pending
+D0192,1,Contract execution & onboarding,50,pending
+D0192,2,Delivery & final acceptance,50,pending
+D0193,1,Contract execution & onboarding,39,attested
+D0193,2,Delivery & final acceptance,61,paid
+D0194,1,Contract execution & onboarding,24,pending
+D0194,2,Phase 1 delivery,32,pending
+D0194,3,Phase 2 delivery,28,pending
+D0194,4,Final acceptance & closeout,16,pending
+D0195,1,Contract execution & onboarding,30,paid
+D0195,2,Mid-point delivery checkpoint,32,paid
+D0195,3,Final acceptance & closeout,38,paid
+D0196,1,Contract execution & onboarding,20,pending
+D0196,2,Mid-point delivery checkpoint,39,attested
+D0196,3,Final acceptance & closeout,41,in_progress
+D0197,1,Contract execution & onboarding,38,in_progress
+D0197,2,Phase 1 delivery,22,pending
+D0197,3,Phase 2 delivery,13,pending
+D0197,4,Final acceptance & closeout,27,pending
+D0198,1,Contract execution & onboarding,29,paid
+D0198,2,Mid-point delivery checkpoint,37,paid
+D0198,3,Final acceptance & closeout,34,attested
+D0199,1,Contract execution & onboarding,18,in_progress
+D0199,2,Phase 1 delivery,37,attested
+D0199,3,Phase 2 delivery,23,pending
+D0199,4,Final acceptance & closeout,22,pending
+D0200,1,Contract execution & onboarding,26,pending
+D0200,2,Phase 1 delivery,22,pending
+D0200,3,Phase 2 delivery,28,pending
+D0200,4,Final acceptance & closeout,24,pending
+D0201,1,Contract execution & onboarding,33,in_progress
+D0201,2,Mid-point delivery checkpoint,40,pending
+D0201,3,Final acceptance & closeout,27,paid
+D0202,1,Contract execution & onboarding,60,attested
+D0202,2,Delivery & final acceptance,40,in_progress
+D0203,1,Contract execution & onboarding,22,pending
+D0203,2,Phase 1 delivery,33,pending
+D0203,3,Phase 2 delivery,19,pending
+D0203,4,Final acceptance & closeout,26,pending
+D0204,1,Contract execution & onboarding,22,in_progress
+D0204,2,Mid-point delivery checkpoint,33,attested
+D0204,3,Final acceptance & closeout,45,attested
+D0205,1,Contract execution & onboarding,34,in_progress
+D0205,2,Phase 1 delivery,14,pending
+D0205,3,Phase 2 delivery,17,attested
+D0205,4,Final acceptance & closeout,35,in_progress
+D0206,1,Contract execution & onboarding,65,in_progress
+D0206,2,Delivery & final acceptance,35,pending
+D0207,1,Contract execution & onboarding,60,pending
+D0207,2,Delivery & final acceptance,40,pending
+D0208,1,Contract execution & onboarding,27,pending
+D0208,2,Mid-point delivery checkpoint,42,attested
+D0208,3,Final acceptance & closeout,31,in_progress
+D0209,1,Contract execution & onboarding,40,pending
+D0209,2,Mid-point delivery checkpoint,25,pending
+D0209,3,Final acceptance & closeout,35,pending
+D0210,1,Contract execution & onboarding,41,pending
+D0210,2,Mid-point delivery checkpoint,20,pending
+D0210,3,Final acceptance & closeout,39,pending
+D0211,1,Contract execution & onboarding,26,pending
+D0211,2,Mid-point delivery checkpoint,42,in_progress
+D0211,3,Final acceptance & closeout,32,in_progress
+D0212,1,Contract execution & onboarding,18,paid
+D0212,2,Phase 1 delivery,33,paid
+D0212,3,Phase 2 delivery,34,paid
+D0212,4,Final acceptance & closeout,15,paid
+D0213,1,Contract execution & onboarding,34,attested
+D0213,2,Mid-point delivery checkpoint,33,pending
+D0213,3,Final acceptance & closeout,33,paid
+D0214,1,Contract execution & onboarding,22,paid
+D0214,2,Mid-point delivery checkpoint,24,paid
+D0214,3,Final acceptance & closeout,54,attested
+D0215,1,Contract execution & onboarding,25,pending
+D0215,2,Phase 1 delivery,26,pending
+D0215,3,Phase 2 delivery,19,pending
+D0215,4,Final acceptance & closeout,30,in_progress
+D0216,1,Contract execution & onboarding,28,pending
+D0216,2,Phase 1 delivery,16,pending
+D0216,3,Phase 2 delivery,17,pending
+D0216,4,Final acceptance & closeout,39,pending
+D0217,1,Contract execution & onboarding,15,pending
+D0217,2,Phase 1 delivery,27,pending
+D0217,3,Phase 2 delivery,32,pending
+D0217,4,Final acceptance & closeout,26,pending
+D0218,1,Contract execution & onboarding,22,pending
+D0218,2,Phase 1 delivery,15,pending
+D0218,3,Phase 2 delivery,32,pending
+D0218,4,Final acceptance & closeout,31,pending
+D0219,1,Contract execution & onboarding,27,attested
+D0219,2,Phase 1 delivery,27,pending
+D0219,3,Phase 2 delivery,22,in_progress
+D0219,4,Final acceptance & closeout,24,in_progress
+D0220,1,Contract execution & onboarding,50,attested
+D0220,2,Delivery & final acceptance,50,pending
+D0221,1,Contract execution & onboarding,47,pending
+D0221,2,Mid-point delivery checkpoint,29,in_progress
+D0221,3,Final acceptance & closeout,24,pending
+D0222,1,Contract execution & onboarding,42,in_progress
+D0222,2,Delivery & final acceptance,58,pending
+D0223,1,Contract execution & onboarding,64,attested
+D0223,2,Delivery & final acceptance,36,attested
+D0224,1,Contract execution & onboarding,56,in_progress
+D0224,2,Delivery & final acceptance,44,in_progress
+D0225,1,Contract execution & onboarding,29,in_progress
+D0225,2,Phase 1 delivery,24,in_progress
+D0225,3,Phase 2 delivery,29,pending
+D0225,4,Final acceptance & closeout,18,in_progress
+D0226,1,Contract execution & onboarding,23,pending
+D0226,2,Phase 1 delivery,32,pending
+D0226,3,Phase 2 delivery,26,pending
+D0226,4,Final acceptance & closeout,19,pending
+D0227,1,Contract execution & onboarding,23,pending
+D0227,2,Phase 1 delivery,28,pending
+D0227,3,Phase 2 delivery,21,pending
+D0227,4,Final acceptance & closeout,28,pending
+D0228,1,Contract execution & onboarding,24,pending
+D0228,2,Mid-point delivery checkpoint,34,in_progress
+D0228,3,Final acceptance & closeout,42,in_progress
+D0229,1,Contract execution & onboarding,16,pending
+D0229,2,Mid-point delivery checkpoint,41,in_progress
+D0229,3,Final acceptance & closeout,43,pending
+D0230,1,Contract execution & onboarding,39,pending
+D0230,2,Delivery & final acceptance,61,pending
+D0231,1,Contract execution & onboarding,17,pending
+D0231,2,Phase 1 delivery,34,pending
+D0231,3,Phase 2 delivery,25,in_progress
+D0231,4,Final acceptance & closeout,24,in_progress
+D0232,1,Contract execution & onboarding,37,in_progress
+D0232,2,Mid-point delivery checkpoint,39,pending
+D0232,3,Final acceptance & closeout,24,pending
+D0233,1,Contract execution & onboarding,23,in_progress
+D0233,2,Phase 1 delivery,35,pending
+D0233,3,Phase 2 delivery,26,in_progress
+D0233,4,Final acceptance & closeout,16,pending
+D0234,1,Contract execution & onboarding,20,attested
+D0234,2,Phase 1 delivery,34,pending
+D0234,3,Phase 2 delivery,20,paid
+D0234,4,Final acceptance & closeout,26,attested
+D0235,1,Contract execution & onboarding,54,in_progress
+D0235,2,Delivery & final acceptance,46,pending
+D0236,1,Contract execution & onboarding,53,in_progress
+D0236,2,Delivery & final acceptance,47,pending
+D0237,1,Contract execution & onboarding,58,paid
+D0237,2,Delivery & final acceptance,42,paid
+D0238,1,Contract execution & onboarding,64,paid
+D0238,2,Delivery & final acceptance,36,in_progress
+D0239,1,Contract execution & onboarding,28,attested
+D0239,2,Mid-point delivery checkpoint,35,paid
+D0239,3,Final acceptance & closeout,37,attested
+D0240,1,Contract execution & onboarding,31,pending
+D0240,2,Phase 1 delivery,20,pending
+D0240,3,Phase 2 delivery,22,pending
+D0240,4,Final acceptance & closeout,27,pending
+D0241,1,Contract execution & onboarding,25,pending
+D0241,2,Mid-point delivery checkpoint,43,pending
+D0241,3,Final acceptance & closeout,32,pending
+D0242,1,Contract execution & onboarding,31,pending
+D0242,2,Phase 1 delivery,16,pending
+D0242,3,Phase 2 delivery,26,pending
+D0242,4,Final acceptance & closeout,27,pending
+D0243,1,Contract execution & onboarding,26,paid
+D0243,2,Phase 1 delivery,24,paid
+D0243,3,Phase 2 delivery,28,paid
+D0243,4,Final acceptance & closeout,22,attested
+D0244,1,Contract execution & onboarding,26,paid
+D0244,2,Phase 1 delivery,29,paid
+D0244,3,Phase 2 delivery,24,attested
+D0244,4,Final acceptance & closeout,21,attested
+D0245,1,Contract execution & onboarding,28,in_progress
+D0245,2,Phase 1 delivery,27,in_progress
+D0245,3,Phase 2 delivery,26,in_progress
+D0245,4,Final acceptance & closeout,19,pending
+D0246,1,Contract execution & onboarding,25,pending
+D0246,2,Phase 1 delivery,19,pending
+D0246,3,Phase 2 delivery,22,pending
+D0246,4,Final acceptance & closeout,34,pending
+D0247,1,Contract execution & onboarding,20,paid
+D0247,2,Mid-point delivery checkpoint,50,attested
+D0247,3,Final acceptance & closeout,30,attested
+D0248,1,Contract execution & onboarding,72,pending
+D0248,2,Delivery & final acceptance,28,pending
+D0249,1,Contract execution & onboarding,20,pending
+D0249,2,Phase 1 delivery,28,pending
+D0249,3,Phase 2 delivery,30,pending
+D0249,4,Final acceptance & closeout,22,pending
+D0250,1,Contract execution & onboarding,17,pending
+D0250,2,Phase 1 delivery,36,pending
+D0250,3,Phase 2 delivery,18,pending
+D0250,4,Final acceptance & closeout,29,pending
+D0251,1,Contract execution & onboarding,44,pending
+D0251,2,Mid-point delivery checkpoint,21,pending
+D0251,3,Final acceptance & closeout,35,pending
+D0252,1,Contract execution & onboarding,40,pending
+D0252,2,Delivery & final acceptance,60,pending
+D0253,1,Contract execution & onboarding,20,attested
+D0253,2,Phase 1 delivery,31,paid
+D0253,3,Phase 2 delivery,35,paid
+D0253,4,Final acceptance & closeout,14,paid
+D0254,1,Contract execution & onboarding,60,attested
+D0254,2,Delivery & final acceptance,40,paid
+D0255,1,Contract execution & onboarding,59,in_progress
+D0255,2,Delivery & final acceptance,41,paid
+D0256,1,Contract execution & onboarding,35,paid
+D0256,2,Delivery & final acceptance,65,attested
+D0257,1,Contract execution & onboarding,38,pending
+D0257,2,Mid-point delivery checkpoint,41,pending
+D0257,3,Final acceptance & closeout,21,pending
+D0258,1,Contract execution & onboarding,29,attested
+D0258,2,Delivery & final acceptance,71,paid
+D0259,1,Contract execution & onboarding,34,pending
+D0259,2,Mid-point delivery checkpoint,36,pending
+D0259,3,Final acceptance & closeout,30,pending
+D0260,1,Contract execution & onboarding,50,pending
+D0260,2,Delivery & final acceptance,50,in_progress
+D0261,1,Contract execution & onboarding,14,attested
+D0261,2,Phase 1 delivery,21,attested
+D0261,3,Phase 2 delivery,32,attested
+D0261,4,Final acceptance & closeout,33,in_progress
+D0262,1,Contract execution & onboarding,54,pending
+D0262,2,Delivery & final acceptance,46,in_progress
+D0263,1,Contract execution & onboarding,25,in_progress
+D0263,2,Phase 1 delivery,35,pending
+D0263,3,Phase 2 delivery,12,pending
+D0263,4,Final acceptance & closeout,28,pending
+D0264,1,Contract execution & onboarding,42,pending
+D0264,2,Delivery & final acceptance,58,pending
+D0265,1,Contract execution & onboarding,70,pending
+D0265,2,Delivery & final acceptance,30,pending
+D0266,1,Contract execution & onboarding,45,pending
+D0266,2,Mid-point delivery checkpoint,29,pending
+D0266,3,Final acceptance & closeout,26,pending
+D0267,1,Contract execution & onboarding,26,pending
+D0267,2,Phase 1 delivery,28,pending
+D0267,3,Phase 2 delivery,27,in_progress
+D0267,4,Final acceptance & closeout,19,in_progress
+D0268,1,Contract execution & onboarding,57,in_progress
+D0268,2,Delivery & final acceptance,43,pending
+D0269,1,Contract execution & onboarding,48,attested
+D0269,2,Delivery & final acceptance,52,pending
+D0270,1,Contract execution & onboarding,52,pending
+D0270,2,Delivery & final acceptance,48,pending
+D0271,1,Contract execution & onboarding,21,in_progress
+D0271,2,Phase 1 delivery,35,pending
+D0271,3,Phase 2 delivery,20,attested
+D0271,4,Final acceptance & closeout,24,in_progress
+D0272,1,Contract execution & onboarding,28,pending
+D0272,2,Phase 1 delivery,32,in_progress
+D0272,3,Phase 2 delivery,11,pending
+D0272,4,Final acceptance & closeout,29,attested
+D0273,1,Contract execution & onboarding,41,pending
+D0273,2,Delivery & final acceptance,59,pending
+D0274,1,Contract execution & onboarding,22,pending
+D0274,2,Mid-point delivery checkpoint,38,pending
+D0274,3,Final acceptance & closeout,40,pending
+D0275,1,Contract execution & onboarding,51,pending
+D0275,2,Delivery & final acceptance,49,pending
+D0276,1,Contract execution & onboarding,38,in_progress
+D0276,2,Mid-point delivery checkpoint,43,attested
+D0276,3,Final acceptance & closeout,19,attested
+D0277,1,Contract execution & onboarding,34,pending
+D0277,2,Mid-point delivery checkpoint,34,pending
+D0277,3,Final acceptance & closeout,32,pending
+D0278,1,Contract execution & onboarding,20,paid
+D0278,2,Phase 1 delivery,15,paid
+D0278,3,Phase 2 delivery,34,paid
+D0278,4,Final acceptance & closeout,31,paid
+D0279,1,Contract execution & onboarding,42,attested
+D0279,2,Delivery & final acceptance,58,pending
+D0280,1,Contract execution & onboarding,23,pending
+D0280,2,Phase 1 delivery,26,pending
+D0280,3,Phase 2 delivery,26,pending
+D0280,4,Final acceptance & closeout,25,pending
+D0281,1,Contract execution & onboarding,60,attested
+D0281,2,Delivery & final acceptance,40,pending
+D0282,1,Contract execution & onboarding,40,pending
+D0282,2,Delivery & final acceptance,60,pending
+D0283,1,Contract execution & onboarding,25,attested
+D0283,2,Mid-point delivery checkpoint,31,attested
+D0283,3,Final acceptance & closeout,44,paid
+D0284,1,Contract execution & onboarding,29,pending
+D0284,2,Mid-point delivery checkpoint,28,pending
+D0284,3,Final acceptance & closeout,43,pending
+D0285,1,Contract execution & onboarding,14,paid
+D0285,2,Phase 1 delivery,21,attested
+D0285,3,Phase 2 delivery,30,pending
+D0285,4,Final acceptance & closeout,35,pending
+D0286,1,Contract execution & onboarding,60,in_progress
+D0286,2,Delivery & final acceptance,40,pending
+D0287,1,Contract execution & onboarding,65,in_progress
+D0287,2,Delivery & final acceptance,35,in_progress
+D0288,1,Contract execution & onboarding,55,in_progress
+D0288,2,Delivery & final acceptance,45,pending
+D0289,1,Contract execution & onboarding,26,pending
+D0289,2,Mid-point delivery checkpoint,47,pending
+D0289,3,Final acceptance & closeout,27,pending
+D0290,1,Contract execution & onboarding,31,pending
+D0290,2,Phase 1 delivery,20,pending
+D0290,3,Phase 2 delivery,31,pending
+D0290,4,Final acceptance & closeout,18,in_progress
+D0291,1,Contract execution & onboarding,32,pending
+D0291,2,Delivery & final acceptance,68,pending
+D0292,1,Contract execution & onboarding,31,pending
+D0292,2,Phase 1 delivery,32,pending
+D0292,3,Phase 2 delivery,24,pending
+D0292,4,Final acceptance & closeout,13,pending
+D0293,1,Contract execution & onboarding,60,attested
+D0293,2,Delivery & final acceptance,40,paid
+D0294,1,Contract execution & onboarding,40,pending
+D0294,2,Delivery & final acceptance,60,pending
+D0295,1,Contract execution & onboarding,22,pending
+D0295,2,Phase 1 delivery,28,pending
+D0295,3,Phase 2 delivery,34,pending
+D0295,4,Final acceptance & closeout,16,pending
+D0296,1,Contract execution & onboarding,32,pending
+D0296,2,Mid-point delivery checkpoint,25,pending
+D0296,3,Final acceptance & closeout,43,pending
+D0297,1,Contract execution & onboarding,24,pending
+D0297,2,Phase 1 delivery,40,pending
+D0297,3,Phase 2 delivery,22,pending
+D0297,4,Final acceptance & closeout,14,in_progress
+D0298,1,Contract execution & onboarding,46,pending
+D0298,2,Delivery & final acceptance,54,in_progress
+D0299,1,Contract execution & onboarding,27,in_progress
+D0299,2,Phase 1 delivery,25,in_progress
+D0299,3,Phase 2 delivery,30,pending
+D0299,4,Final acceptance & closeout,18,in_progress
+D0300,1,Contract execution & onboarding,18,paid
+D0300,2,Phase 1 delivery,17,paid
+D0300,3,Phase 2 delivery,43,paid
+D0300,4,Final acceptance & closeout,22,attested
+D0301,1,Contract execution & onboarding,14,pending
+D0301,2,Phase 1 delivery,31,pending
+D0301,3,Phase 2 delivery,30,pending
+D0301,4,Final acceptance & closeout,25,pending
+D0302,1,Contract execution & onboarding,25,pending
+D0302,2,Phase 1 delivery,23,pending
+D0302,3,Phase 2 delivery,19,pending
+D0302,4,Final acceptance & closeout,33,in_progress
+D0303,1,Contract execution & onboarding,24,paid
+D0303,2,Mid-point delivery checkpoint,27,attested
+D0303,3,Final acceptance & closeout,49,paid
+D0304,1,Contract execution & onboarding,32,pending
+D0304,2,Mid-point delivery checkpoint,31,pending
+D0304,3,Final acceptance & closeout,37,pending
+D0305,1,Contract execution & onboarding,36,pending
+D0305,2,Mid-point delivery checkpoint,34,pending
+D0305,3,Final acceptance & closeout,30,pending
+D0306,1,Contract execution & onboarding,21,pending
+D0306,2,Mid-point delivery checkpoint,37,pending
+D0306,3,Final acceptance & closeout,42,pending
+D0307,1,Contract execution & onboarding,17,paid
+D0307,2,Phase 1 delivery,31,paid
+D0307,3,Phase 2 delivery,26,attested
+D0307,4,Final acceptance & closeout,26,in_progress
+D0308,1,Contract execution & onboarding,26,paid
+D0308,2,Mid-point delivery checkpoint,43,paid
+D0308,3,Final acceptance & closeout,31,paid
+D0309,1,Contract execution & onboarding,27,pending
+D0309,2,Mid-point delivery checkpoint,33,pending
+D0309,3,Final acceptance & closeout,40,pending
+D0310,1,Contract execution & onboarding,29,pending
+D0310,2,Phase 1 delivery,23,pending
+D0310,3,Phase 2 delivery,15,pending
+D0310,4,Final acceptance & closeout,33,pending
+D0311,1,Contract execution & onboarding,30,pending
+D0311,2,Mid-point delivery checkpoint,38,pending
+D0311,3,Final acceptance & closeout,32,pending
+D0312,1,Contract execution & onboarding,30,in_progress
+D0312,2,Mid-point delivery checkpoint,32,pending
+D0312,3,Final acceptance & closeout,38,in_progress
+D0313,1,Contract execution & onboarding,30,pending
+D0313,2,Mid-point delivery checkpoint,30,paid
+D0313,3,Final acceptance & closeout,40,attested
+D0314,1,Contract execution & onboarding,37,pending
+D0314,2,Mid-point delivery checkpoint,30,in_progress
+D0314,3,Final acceptance & closeout,33,in_progress
+D0315,1,Contract execution & onboarding,14,pending
+D0315,2,Phase 1 delivery,26,pending
+D0315,3,Phase 2 delivery,30,pending
+D0315,4,Final acceptance & closeout,30,pending
+D0316,1,Contract execution & onboarding,56,in_progress
+D0316,2,Delivery & final acceptance,44,in_progress
+D0317,1,Contract execution & onboarding,31,in_progress
+D0317,2,Mid-point delivery checkpoint,33,attested
+D0317,3,Final acceptance & closeout,36,pending
+D0318,1,Contract execution & onboarding,39,pending
+D0318,2,Mid-point delivery checkpoint,21,pending
+D0318,3,Final acceptance & closeout,40,pending
+D0319,1,Contract execution & onboarding,26,pending
+D0319,2,Phase 1 delivery,32,pending
+D0319,3,Phase 2 delivery,22,pending
+D0319,4,Final acceptance & closeout,20,pending
+D0320,1,Contract execution & onboarding,38,paid
+D0320,2,Mid-point delivery checkpoint,45,paid
+D0320,3,Final acceptance & closeout,17,paid
+D0321,1,Contract execution & onboarding,32,in_progress
+D0321,2,Mid-point delivery checkpoint,33,attested
+D0321,3,Final acceptance & closeout,35,in_progress
+D0322,1,Contract execution & onboarding,42,pending
+D0322,2,Mid-point delivery checkpoint,30,pending
+D0322,3,Final acceptance & closeout,28,pending
+D0323,1,Contract execution & onboarding,36,in_progress
+D0323,2,Mid-point delivery checkpoint,30,pending
+D0323,3,Final acceptance & closeout,34,pending
+D0324,1,Contract execution & onboarding,27,pending
+D0324,2,Phase 1 delivery,11,pending
+D0324,3,Phase 2 delivery,30,pending
+D0324,4,Final acceptance & closeout,32,pending
+D0325,1,Contract execution & onboarding,26,pending
+D0325,2,Phase 1 delivery,17,pending
+D0325,3,Phase 2 delivery,24,attested
+D0325,4,Final acceptance & closeout,33,pending
+D0326,1,Contract execution & onboarding,33,pending
+D0326,2,Mid-point delivery checkpoint,42,in_progress
+D0326,3,Final acceptance & closeout,25,in_progress
+D0327,1,Contract execution & onboarding,47,pending
+D0327,2,Mid-point delivery checkpoint,33,pending
+D0327,3,Final acceptance & closeout,20,pending
+D0328,1,Contract execution & onboarding,55,pending
+D0328,2,Delivery & final acceptance,45,pending
+D0329,1,Contract execution & onboarding,53,in_progress
+D0329,2,Delivery & final acceptance,47,pending
+D0330,1,Contract execution & onboarding,45,pending
+D0330,2,Delivery & final acceptance,55,in_progress
+D0331,1,Contract execution & onboarding,27,pending
+D0331,2,Phase 1 delivery,13,pending
+D0331,3,Phase 2 delivery,28,in_progress
+D0331,4,Final acceptance & closeout,32,pending
+D0332,1,Contract execution & onboarding,54,paid
+D0332,2,Delivery & final acceptance,46,pending
+D0333,1,Contract execution & onboarding,26,pending
+D0333,2,Phase 1 delivery,17,pending
+D0333,3,Phase 2 delivery,25,pending
+D0333,4,Final acceptance & closeout,32,pending
+D0334,1,Contract execution & onboarding,61,pending
+D0334,2,Delivery & final acceptance,39,pending
+D0335,1,Contract execution & onboarding,66,pending
+D0335,2,Delivery & final acceptance,34,in_progress
+D0336,1,Contract execution & onboarding,47,pending
+D0336,2,Delivery & final acceptance,53,pending
+D0337,1,Contract execution & onboarding,28,pending
+D0337,2,Phase 1 delivery,30,pending
+D0337,3,Phase 2 delivery,13,pending
+D0337,4,Final acceptance & closeout,29,pending
+D0338,1,Contract execution & onboarding,22,pending
+D0338,2,Phase 1 delivery,26,pending
+D0338,3,Phase 2 delivery,28,pending
+D0338,4,Final acceptance & closeout,24,pending
+D0339,1,Contract execution & onboarding,26,paid
+D0339,2,Phase 1 delivery,25,attested
+D0339,3,Phase 2 delivery,24,paid
+D0339,4,Final acceptance & closeout,25,paid
+D0340,1,Contract execution & onboarding,27,paid
+D0340,2,Phase 1 delivery,17,attested
+D0340,3,Phase 2 delivery,17,paid
+D0340,4,Final acceptance & closeout,39,attested
+D0341,1,Contract execution & onboarding,22,pending
+D0341,2,Phase 1 delivery,16,pending
+D0341,3,Phase 2 delivery,35,pending
+D0341,4,Final acceptance & closeout,27,pending
+D0342,1,Contract execution & onboarding,32,pending
+D0342,2,Mid-point delivery checkpoint,33,in_progress
+D0342,3,Final acceptance & closeout,35,pending
+D0343,1,Contract execution & onboarding,48,pending
+D0343,2,Mid-point delivery checkpoint,21,in_progress
+D0343,3,Final acceptance & closeout,31,pending
+D0344,1,Contract execution & onboarding,34,pending
+D0344,2,Phase 1 delivery,20,pending
+D0344,3,Phase 2 delivery,22,attested
+D0344,4,Final acceptance & closeout,24,pending
+D0345,1,Contract execution & onboarding,22,pending
+D0345,2,Phase 1 delivery,34,in_progress
+D0345,3,Phase 2 delivery,16,pending
+D0345,4,Final acceptance & closeout,28,in_progress
+D0346,1,Contract execution & onboarding,57,pending
+D0346,2,Delivery & final acceptance,43,in_progress
+D0347,1,Contract execution & onboarding,74,pending
+D0347,2,Delivery & final acceptance,26,pending
+D0348,1,Contract execution & onboarding,18,in_progress
+D0348,2,Mid-point delivery checkpoint,38,in_progress
+D0348,3,Final acceptance & closeout,44,in_progress
+D0349,1,Contract execution & onboarding,16,pending
+D0349,2,Phase 1 delivery,23,in_progress
+D0349,3,Phase 2 delivery,32,pending
+D0349,4,Final acceptance & closeout,29,pending
+D0350,1,Contract execution & onboarding,30,paid
+D0350,2,Mid-point delivery checkpoint,26,pending
+D0350,3,Final acceptance & closeout,44,pending
+D0351,1,Contract execution & onboarding,19,pending
+D0351,2,Phase 1 delivery,29,pending
+D0351,3,Phase 2 delivery,31,in_progress
+D0351,4,Final acceptance & closeout,21,pending
+D0352,1,Contract execution & onboarding,36,pending
+D0352,2,Mid-point delivery checkpoint,38,pending
+D0352,3,Final acceptance & closeout,26,pending
+D0353,1,Contract execution & onboarding,24,in_progress
+D0353,2,Mid-point delivery checkpoint,47,in_progress
+D0353,3,Final acceptance & closeout,29,paid
+D0354,1,Contract execution & onboarding,24,attested
+D0354,2,Phase 1 delivery,13,paid
+D0354,3,Phase 2 delivery,34,paid
+D0354,4,Final acceptance & closeout,29,attested
+D0355,1,Contract execution & onboarding,28,pending
+D0355,2,Phase 1 delivery,27,pending
+D0355,3,Phase 2 delivery,19,pending
+D0355,4,Final acceptance & closeout,26,pending
+D0356,1,Contract execution & onboarding,35,paid
+D0356,2,Mid-point delivery checkpoint,31,attested
+D0356,3,Final acceptance & closeout,34,attested
+D0357,1,Contract execution & onboarding,44,pending
+D0357,2,Delivery & final acceptance,56,pending
+D0358,1,Contract execution & onboarding,29,pending
+D0358,2,Mid-point delivery checkpoint,41,pending
+D0358,3,Final acceptance & closeout,30,pending
+D0359,1,Contract execution & onboarding,37,pending
+D0359,2,Mid-point delivery checkpoint,32,in_progress
+D0359,3,Final acceptance & closeout,31,pending
+D0360,1,Contract execution & onboarding,49,in_progress
+D0360,2,Delivery & final acceptance,51,attested
+D0361,1,Contract execution & onboarding,47,pending
+D0361,2,Delivery & final acceptance,53,pending
+D0362,1,Contract execution & onboarding,42,pending
+D0362,2,Mid-point delivery checkpoint,23,pending
+D0362,3,Final acceptance & closeout,35,pending
+D0363,1,Contract execution & onboarding,28,pending
+D0363,2,Mid-point delivery checkpoint,37,pending
+D0363,3,Final acceptance & closeout,35,pending
+D0364,1,Contract execution & onboarding,25,pending
+D0364,2,Phase 1 delivery,19,pending
+D0364,3,Phase 2 delivery,24,in_progress
+D0364,4,Final acceptance & closeout,32,in_progress
+D0365,1,Contract execution & onboarding,35,pending
+D0365,2,Mid-point delivery checkpoint,27,in_progress
+D0365,3,Final acceptance & closeout,38,pending
+D0366,1,Contract execution & onboarding,38,pending
+D0366,2,Phase 1 delivery,15,pending
+D0366,3,Phase 2 delivery,16,pending
+D0366,4,Final acceptance & closeout,31,pending
+D0367,1,Contract execution & onboarding,29,pending
+D0367,2,Mid-point delivery checkpoint,24,pending
+D0367,3,Final acceptance & closeout,47,pending
+D0368,1,Contract execution & onboarding,42,attested
+D0368,2,Delivery & final acceptance,58,pending
+D0369,1,Contract execution & onboarding,32,in_progress
+D0369,2,Mid-point delivery checkpoint,36,paid
+D0369,3,Final acceptance & closeout,32,attested
+D0370,1,Contract execution & onboarding,46,attested
+D0370,2,Delivery & final acceptance,54,paid
+D0371,1,Contract execution & onboarding,19,pending
+D0371,2,Phase 1 delivery,20,pending
+D0371,3,Phase 2 delivery,35,in_progress
+D0371,4,Final acceptance & closeout,26,in_progress
+D0372,1,Contract execution & onboarding,24,pending
+D0372,2,Phase 1 delivery,30,in_progress
+D0372,3,Phase 2 delivery,27,attested
+D0372,4,Final acceptance & closeout,19,attested
+D0373,1,Contract execution & onboarding,44,pending
+D0373,2,Delivery & final acceptance,56,attested
+D0374,1,Contract execution & onboarding,39,pending
+D0374,2,Delivery & final acceptance,61,paid
+D0375,1,Contract execution & onboarding,54,attested
+D0375,2,Delivery & final acceptance,46,in_progress
+D0376,1,Contract execution & onboarding,39,pending
+D0376,2,Mid-point delivery checkpoint,20,pending
+D0376,3,Final acceptance & closeout,41,pending
+D0377,1,Contract execution & onboarding,62,pending
+D0377,2,Delivery & final acceptance,38,pending
+D0378,1,Contract execution & onboarding,36,pending
+D0378,2,Mid-point delivery checkpoint,27,pending
+D0378,3,Final acceptance & closeout,37,pending
+D0379,1,Contract execution & onboarding,23,attested
+D0379,2,Phase 1 delivery,35,paid
+D0379,3,Phase 2 delivery,19,in_progress
+D0379,4,Final acceptance & closeout,23,paid
+D0380,1,Contract execution & onboarding,28,attested
+D0380,2,Phase 1 delivery,19,paid
+D0380,3,Phase 2 delivery,29,paid
+D0380,4,Final acceptance & closeout,24,paid
+D0381,1,Contract execution & onboarding,36,pending
+D0381,2,Mid-point delivery checkpoint,26,pending
+D0381,3,Final acceptance & closeout,38,pending
+D0382,1,Contract execution & onboarding,31,in_progress
+D0382,2,Delivery & final acceptance,69,attested
+D0383,1,Contract execution & onboarding,37,pending
+D0383,2,Delivery & final acceptance,63,pending
+D0384,1,Contract execution & onboarding,34,paid
+D0384,2,Mid-point delivery checkpoint,36,attested
+D0384,3,Final acceptance & closeout,30,attested
+D0385,1,Contract execution & onboarding,36,pending
+D0385,2,Mid-point delivery checkpoint,25,pending
+D0385,3,Final acceptance & closeout,39,pending
+D0386,1,Contract execution & onboarding,27,pending
+D0386,2,Mid-point delivery checkpoint,37,pending
+D0386,3,Final acceptance & closeout,36,pending
+D0387,1,Contract execution & onboarding,52,in_progress
+D0387,2,Delivery & final acceptance,48,in_progress
+D0388,1,Contract execution & onboarding,27,in_progress
+D0388,2,Phase 1 delivery,34,in_progress
+D0388,3,Phase 2 delivery,21,pending
+D0388,4,Final acceptance & closeout,18,in_progress
+D0389,1,Contract execution & onboarding,42,pending
+D0389,2,Mid-point delivery checkpoint,28,pending
+D0389,3,Final acceptance & closeout,30,pending
+D0390,1,Contract execution & onboarding,22,pending
+D0390,2,Phase 1 delivery,31,pending
+D0390,3,Phase 2 delivery,29,pending
+D0390,4,Final acceptance & closeout,18,pending
+D0391,1,Contract execution & onboarding,49,attested
+D0391,2,Delivery & final acceptance,51,attested
+D0392,1,Contract execution & onboarding,38,pending
+D0392,2,Delivery & final acceptance,62,pending
+D0393,1,Contract execution & onboarding,44,pending
+D0393,2,Mid-point delivery checkpoint,22,pending
+D0393,3,Final acceptance & closeout,34,pending
+D0394,1,Contract execution & onboarding,22,pending
+D0394,2,Phase 1 delivery,28,pending
+D0394,3,Phase 2 delivery,16,pending
+D0394,4,Final acceptance & closeout,34,pending
+D0395,1,Contract execution & onboarding,32,pending
+D0395,2,Mid-point delivery checkpoint,23,paid
+D0395,3,Final acceptance & closeout,45,attested
+D0396,1,Contract execution & onboarding,25,paid
+D0396,2,Phase 1 delivery,22,paid
+D0396,3,Phase 2 delivery,22,pending
+D0396,4,Final acceptance & closeout,31,pending
+D0397,1,Contract execution & onboarding,17,pending
+D0397,2,Phase 1 delivery,32,pending
+D0397,3,Phase 2 delivery,35,pending
+D0397,4,Final acceptance & closeout,16,pending
+D0398,1,Contract execution & onboarding,46,pending
+D0398,2,Mid-point delivery checkpoint,21,pending
+D0398,3,Final acceptance & closeout,33,pending
+D0399,1,Contract execution & onboarding,15,pending
+D0399,2,Phase 1 delivery,16,in_progress
+D0399,3,Phase 2 delivery,29,pending
+D0399,4,Final acceptance & closeout,40,in_progress
+D0400,1,Contract execution & onboarding,39,pending
+D0400,2,Mid-point delivery checkpoint,19,pending
+D0400,3,Final acceptance & closeout,42,pending
+D0401,1,Contract execution & onboarding,30,pending
+D0401,2,Phase 1 delivery,21,pending
+D0401,3,Phase 2 delivery,30,pending
+D0401,4,Final acceptance & closeout,19,pending
+D0402,1,Contract execution & onboarding,29,pending
+D0402,2,Phase 1 delivery,14,pending
+D0402,3,Phase 2 delivery,32,pending
+D0402,4,Final acceptance & closeout,25,pending
+D0403,1,Contract execution & onboarding,25,pending
+D0403,2,Phase 1 delivery,22,pending
+D0403,3,Phase 2 delivery,17,pending
+D0403,4,Final acceptance & closeout,36,pending
+D0404,1,Contract execution & onboarding,24,pending
+D0404,2,Phase 1 delivery,16,pending
+D0404,3,Phase 2 delivery,29,pending
+D0404,4,Final acceptance & closeout,31,pending
+D0405,1,Contract execution & onboarding,34,attested
+D0405,2,Phase 1 delivery,15,pending
+D0405,3,Phase 2 delivery,36,pending
+D0405,4,Final acceptance & closeout,15,pending
+D0406,1,Contract execution & onboarding,31,pending
+D0406,2,Phase 1 delivery,27,pending
+D0406,3,Phase 2 delivery,27,pending
+D0406,4,Final acceptance & closeout,15,pending
+D0407,1,Contract execution & onboarding,25,pending
+D0407,2,Mid-point delivery checkpoint,37,pending
+D0407,3,Final acceptance & closeout,38,pending
+D0408,1,Contract execution & onboarding,35,attested
+D0408,2,Mid-point delivery checkpoint,29,paid
+D0408,3,Final acceptance & closeout,36,in_progress
+D0409,1,Contract execution & onboarding,53,pending
+D0409,2,Delivery & final acceptance,47,in_progress
+D0410,1,Contract execution & onboarding,26,pending
+D0410,2,Mid-point delivery checkpoint,25,pending
+D0410,3,Final acceptance & closeout,49,in_progress
+D0411,1,Contract execution & onboarding,26,pending
+D0411,2,Mid-point delivery checkpoint,37,pending
+D0411,3,Final acceptance & closeout,37,pending
+D0412,1,Contract execution & onboarding,24,attested
+D0412,2,Phase 1 delivery,32,in_progress
+D0412,3,Phase 2 delivery,28,pending
+D0412,4,Final acceptance & closeout,16,in_progress
+D0413,1,Contract execution & onboarding,23,pending
+D0413,2,Phase 1 delivery,28,pending
+D0413,3,Phase 2 delivery,29,pending
+D0413,4,Final acceptance & closeout,20,pending
+D0414,1,Contract execution & onboarding,34,in_progress
+D0414,2,Mid-point delivery checkpoint,28,pending
+D0414,3,Final acceptance & closeout,38,in_progress
+D0415,1,Contract execution & onboarding,25,paid
+D0415,2,Mid-point delivery checkpoint,26,paid
+D0415,3,Final acceptance & closeout,49,attested
+D0416,1,Contract execution & onboarding,38,in_progress
+D0416,2,Mid-point delivery checkpoint,31,pending
+D0416,3,Final acceptance & closeout,31,in_progress
+D0417,1,Contract execution & onboarding,22,pending
+D0417,2,Phase 1 delivery,36,pending
+D0417,3,Phase 2 delivery,17,pending
+D0417,4,Final acceptance & closeout,25,pending
+D0418,1,Contract execution & onboarding,36,pending
+D0418,2,Mid-point delivery checkpoint,19,pending
+D0418,3,Final acceptance & closeout,45,pending
+D0419,1,Contract execution & onboarding,46,paid
+D0419,2,Delivery & final acceptance,54,paid
+D0420,1,Contract execution & onboarding,23,pending
+D0420,2,Phase 1 delivery,35,pending
+D0420,3,Phase 2 delivery,19,pending
+D0420,4,Final acceptance & closeout,23,pending
+D0421,1,Contract execution & onboarding,41,pending
+D0421,2,Mid-point delivery checkpoint,37,pending
+D0421,3,Final acceptance & closeout,22,pending
+D0422,1,Contract execution & onboarding,47,paid
+D0422,2,Delivery & final acceptance,53,attested
+D0423,1,Contract execution & onboarding,51,pending
+D0423,2,Mid-point delivery checkpoint,31,pending
+D0423,3,Final acceptance & closeout,18,pending
+D0424,1,Contract execution & onboarding,18,pending
+D0424,2,Phase 1 delivery,21,attested
+D0424,3,Phase 2 delivery,29,in_progress
+D0424,4,Final acceptance & closeout,32,pending
+D0425,1,Contract execution & onboarding,18,pending
+D0425,2,Phase 1 delivery,32,pending
+D0425,3,Phase 2 delivery,32,pending
+D0425,4,Final acceptance & closeout,18,pending
+D0426,1,Contract execution & onboarding,58,attested
+D0426,2,Delivery & final acceptance,42,pending
+D0427,1,Contract execution & onboarding,51,pending
+D0427,2,Delivery & final acceptance,49,pending
+D0428,1,Contract execution & onboarding,43,pending
+D0428,2,Delivery & final acceptance,57,in_progress
+D0429,1,Contract execution & onboarding,29,pending
+D0429,2,Mid-point delivery checkpoint,37,pending
+D0429,3,Final acceptance & closeout,34,pending
+D0430,1,Contract execution & onboarding,31,pending
+D0430,2,Mid-point delivery checkpoint,36,pending
+D0430,3,Final acceptance & closeout,33,pending
+D0431,1,Contract execution & onboarding,52,attested
+D0431,2,Delivery & final acceptance,48,pending
+D0432,1,Contract execution & onboarding,35,attested
+D0432,2,Mid-point delivery checkpoint,34,attested
+D0432,3,Final acceptance & closeout,31,in_progress
+D0433,1,Contract execution & onboarding,37,in_progress
+D0433,2,Mid-point delivery checkpoint,46,pending
+D0433,3,Final acceptance & closeout,17,pending
+D0434,1,Contract execution & onboarding,26,pending
+D0434,2,Mid-point delivery checkpoint,40,pending
+D0434,3,Final acceptance & closeout,34,pending
+D0435,1,Contract execution & onboarding,44,pending
+D0435,2,Mid-point delivery checkpoint,36,pending
+D0435,3,Final acceptance & closeout,20,pending
+D0436,1,Contract execution & onboarding,40,attested
+D0436,2,Mid-point delivery checkpoint,31,paid
+D0436,3,Final acceptance & closeout,29,attested
+D0437,1,Contract execution & onboarding,48,pending
+D0437,2,Mid-point delivery checkpoint,30,pending
+D0437,3,Final acceptance & closeout,22,pending
+D0438,1,Contract execution & onboarding,27,in_progress
+D0438,2,Phase 1 delivery,16,in_progress
+D0438,3,Phase 2 delivery,35,pending
+D0438,4,Final acceptance & closeout,22,in_progress
+D0439,1,Contract execution & onboarding,43,pending
+D0439,2,Delivery & final acceptance,57,pending
+D0440,1,Contract execution & onboarding,42,in_progress
+D0440,2,Mid-point delivery checkpoint,18,pending
+D0440,3,Final acceptance & closeout,40,pending
+D0441,1,Contract execution & onboarding,25,in_progress
+D0441,2,Mid-point delivery checkpoint,38,pending
+D0441,3,Final acceptance & closeout,37,pending
+D0442,1,Contract execution & onboarding,30,pending
+D0442,2,Mid-point delivery checkpoint,33,pending
+D0442,3,Final acceptance & closeout,37,pending
+D0443,1,Contract execution & onboarding,46,pending
+D0443,2,Delivery & final acceptance,54,pending
+D0444,1,Contract execution & onboarding,15,attested
+D0444,2,Phase 1 delivery,14,paid
+D0444,3,Phase 2 delivery,39,paid
+D0444,4,Final acceptance & closeout,32,paid
+D0445,1,Contract execution & onboarding,28,attested
+D0445,2,Mid-point delivery checkpoint,40,attested
+D0445,3,Final acceptance & closeout,32,paid
+D0446,1,Contract execution & onboarding,20,pending
+D0446,2,Phase 1 delivery,22,attested
+D0446,3,Phase 2 delivery,28,attested
+D0446,4,Final acceptance & closeout,30,attested
+D0447,1,Contract execution & onboarding,27,pending
+D0447,2,Mid-point delivery checkpoint,37,pending
+D0447,3,Final acceptance & closeout,36,in_progress
+D0448,1,Contract execution & onboarding,39,pending
+D0448,2,Delivery & final acceptance,61,pending
+D0449,1,Contract execution & onboarding,52,attested
+D0449,2,Delivery & final acceptance,48,attested
+D0450,1,Contract execution & onboarding,36,paid
+D0450,2,Mid-point delivery checkpoint,23,paid
+D0450,3,Final acceptance & closeout,41,paid
+D0451,1,Contract execution & onboarding,28,in_progress
+D0451,2,Mid-point delivery checkpoint,44,in_progress
+D0451,3,Final acceptance & closeout,28,in_progress
+D0452,1,Contract execution & onboarding,37,pending
+D0452,2,Delivery & final acceptance,63,attested
+D0453,1,Contract execution & onboarding,22,paid
+D0453,2,Phase 1 delivery,25,paid
+D0453,3,Phase 2 delivery,19,in_progress
+D0453,4,Final acceptance & closeout,34,paid
+D0454,1,Contract execution & onboarding,55,attested
+D0454,2,Delivery & final acceptance,45,in_progress
+D0455,1,Contract execution & onboarding,32,pending
+D0455,2,Phase 1 delivery,17,in_progress
+D0455,3,Phase 2 delivery,30,pending
+D0455,4,Final acceptance & closeout,21,in_progress
+D0456,1,Contract execution & onboarding,40,in_progress
+D0456,2,Delivery & final acceptance,60,attested
+D0457,1,Contract execution & onboarding,24,in_progress
+D0457,2,Phase 1 delivery,15,pending
+D0457,3,Phase 2 delivery,22,pending
+D0457,4,Final acceptance & closeout,39,in_progress
+D0458,1,Contract execution & onboarding,28,in_progress
+D0458,2,Phase 1 delivery,25,attested
+D0458,3,Phase 2 delivery,18,paid
+D0458,4,Final acceptance & closeout,29,paid
+D0459,1,Contract execution & onboarding,23,in_progress
+D0459,2,Phase 1 delivery,27,pending
+D0459,3,Phase 2 delivery,26,pending
+D0459,4,Final acceptance & closeout,24,in_progress
+D0460,1,Contract execution & onboarding,44,attested
+D0460,2,Delivery & final acceptance,56,paid
+D0461,1,Contract execution & onboarding,22,pending
+D0461,2,Phase 1 delivery,22,pending
+D0461,3,Phase 2 delivery,29,pending
+D0461,4,Final acceptance & closeout,27,pending
+D0462,1,Contract execution & onboarding,52,pending
+D0462,2,Delivery & final acceptance,48,pending
+D0463,1,Contract execution & onboarding,24,pending
+D0463,2,Phase 1 delivery,22,in_progress
+D0463,3,Phase 2 delivery,22,pending
+D0463,4,Final acceptance & closeout,32,pending
+D0464,1,Contract execution & onboarding,27,pending
+D0464,2,Mid-point delivery checkpoint,37,in_progress
+D0464,3,Final acceptance & closeout,36,attested
+D0465,1,Contract execution & onboarding,45,in_progress
+D0465,2,Mid-point delivery checkpoint,20,pending
+D0465,3,Final acceptance & closeout,35,pending
+D0466,1,Contract execution & onboarding,61,pending
+D0466,2,Delivery & final acceptance,39,in_progress
+D0467,1,Contract execution & onboarding,36,pending
+D0467,2,Phase 1 delivery,26,pending
+D0467,3,Phase 2 delivery,21,pending
+D0467,4,Final acceptance & closeout,17,pending
+D0468,1,Contract execution & onboarding,18,in_progress
+D0468,2,Phase 1 delivery,29,in_progress
+D0468,3,Phase 2 delivery,26,in_progress
+D0468,4,Final acceptance & closeout,27,pending
+D0469,1,Contract execution & onboarding,21,pending
+D0469,2,Phase 1 delivery,32,pending
+D0469,3,Phase 2 delivery,24,pending
+D0469,4,Final acceptance & closeout,23,pending
+D0470,1,Contract execution & onboarding,22,pending
+D0470,2,Mid-point delivery checkpoint,47,paid
+D0470,3,Final acceptance & closeout,31,paid
+D0471,1,Contract execution & onboarding,16,pending
+D0471,2,Phase 1 delivery,34,pending
+D0471,3,Phase 2 delivery,22,pending
+D0471,4,Final acceptance & closeout,28,pending
+D0472,1,Contract execution & onboarding,29,in_progress
+D0472,2,Mid-point delivery checkpoint,36,paid
+D0472,3,Final acceptance & closeout,35,paid
+D0473,1,Contract execution & onboarding,30,pending
+D0473,2,Phase 1 delivery,25,pending
+D0473,3,Phase 2 delivery,14,pending
+D0473,4,Final acceptance & closeout,31,pending
+D0474,1,Contract execution & onboarding,52,pending
+D0474,2,Delivery & final acceptance,48,pending
+D0475,1,Contract execution & onboarding,26,pending
+D0475,2,Phase 1 delivery,30,attested
+D0475,3,Phase 2 delivery,21,pending
+D0475,4,Final acceptance & closeout,23,in_progress
+D0476,1,Contract execution & onboarding,32,paid
+D0476,2,Delivery & final acceptance,68,attested
+D0477,1,Contract execution & onboarding,26,pending
+D0477,2,Mid-point delivery checkpoint,24,in_progress
+D0477,3,Final acceptance & closeout,50,pending
+D0478,1,Contract execution & onboarding,47,pending
+D0478,2,Delivery & final acceptance,53,pending
+D0479,1,Contract execution & onboarding,28,pending
+D0479,2,Phase 1 delivery,28,pending
+D0479,3,Phase 2 delivery,29,pending
+D0479,4,Final acceptance & closeout,15,pending
+D0480,1,Contract execution & onboarding,40,pending
+D0480,2,Phase 1 delivery,14,pending
+D0480,3,Phase 2 delivery,14,pending
+D0480,4,Final acceptance & closeout,32,pending
+D0481,1,Contract execution & onboarding,35,attested
+D0481,2,Phase 1 delivery,31,paid
+D0481,3,Phase 2 delivery,13,in_progress
+D0481,4,Final acceptance & closeout,21,paid
+D0482,1,Contract execution & onboarding,30,pending
+D0482,2,Phase 1 delivery,24,pending
+D0482,3,Phase 2 delivery,19,pending
+D0482,4,Final acceptance & closeout,27,pending
+D0483,1,Contract execution & onboarding,47,in_progress
+D0483,2,Delivery & final acceptance,53,in_progress
+D0484,1,Contract execution & onboarding,26,pending
+D0484,2,Mid-point delivery checkpoint,41,pending
+D0484,3,Final acceptance & closeout,33,pending
+D0485,1,Contract execution & onboarding,42,attested
+D0485,2,Mid-point delivery checkpoint,29,paid
+D0485,3,Final acceptance & closeout,29,paid
+D0486,1,Contract execution & onboarding,59,paid
+D0486,2,Delivery & final acceptance,41,in_progress
+D0487,1,Contract execution & onboarding,65,in_progress
+D0487,2,Delivery & final acceptance,35,paid
+D0488,1,Contract execution & onboarding,44,in_progress
+D0488,2,Delivery & final acceptance,56,in_progress
+D0489,1,Contract execution & onboarding,26,paid
+D0489,2,Mid-point delivery checkpoint,31,paid
+D0489,3,Final acceptance & closeout,43,paid
+D0490,1,Contract execution & onboarding,45,attested
+D0490,2,Delivery & final acceptance,55,attested
+D0491,1,Contract execution & onboarding,37,pending
+D0491,2,Mid-point delivery checkpoint,25,pending
+D0491,3,Final acceptance & closeout,38,pending
+D0492,1,Contract execution & onboarding,30,pending
+D0492,2,Phase 1 delivery,25,pending
+D0492,3,Phase 2 delivery,24,pending
+D0492,4,Final acceptance & closeout,21,pending
+D0493,1,Contract execution & onboarding,30,attested
+D0493,2,Phase 1 delivery,14,attested
+D0493,3,Phase 2 delivery,25,paid
+D0493,4,Final acceptance & closeout,31,paid
+D0494,1,Contract execution & onboarding,59,pending
+D0494,2,Delivery & final acceptance,41,pending
+D0495,1,Contract execution & onboarding,23,paid
+D0495,2,Phase 1 delivery,31,paid
+D0495,3,Phase 2 delivery,23,paid
+D0495,4,Final acceptance & closeout,23,paid
+D0496,1,Contract execution & onboarding,20,pending
+D0496,2,Phase 1 delivery,22,pending
+D0496,3,Phase 2 delivery,34,pending
+D0496,4,Final acceptance & closeout,24,pending
+D0497,1,Contract execution & onboarding,58,pending
+D0497,2,Delivery & final acceptance,42,pending
+D0498,1,Contract execution & onboarding,42,pending
+D0498,2,Mid-point delivery checkpoint,15,pending
+D0498,3,Final acceptance & closeout,43,pending
+D0499,1,Contract execution & onboarding,37,pending
+D0499,2,Mid-point delivery checkpoint,42,pending
+D0499,3,Final acceptance & closeout,21,in_progress
+D0500,1,Contract execution & onboarding,26,paid
+D0500,2,Phase 1 delivery,25,attested
+D0500,3,Phase 2 delivery,25,attested
+D0500,4,Final acceptance & closeout,24,paid
+D0501,1,Contract execution & onboarding,31,pending
+D0501,2,Mid-point delivery checkpoint,41,attested
+D0501,3,Final acceptance & closeout,28,in_progress
+D0502,1,Contract execution & onboarding,31,pending
+D0502,2,Phase 1 delivery,33,pending
+D0502,3,Phase 2 delivery,12,in_progress
+D0502,4,Final acceptance & closeout,24,in_progress
+D0503,1,Contract execution & onboarding,34,pending
+D0503,2,Phase 1 delivery,18,pending
+D0503,3,Phase 2 delivery,31,pending
+D0503,4,Final acceptance & closeout,17,pending
+D0504,1,Contract execution & onboarding,19,pending
+D0504,2,Phase 1 delivery,19,pending
+D0504,3,Phase 2 delivery,31,pending
+D0504,4,Final acceptance & closeout,31,pending
+D0505,1,Contract execution & onboarding,69,pending
+D0505,2,Delivery & final acceptance,31,pending
+D0506,1,Contract execution & onboarding,50,attested
+D0506,2,Delivery & final acceptance,50,paid
+D0507,1,Contract execution & onboarding,42,pending
+D0507,2,Delivery & final acceptance,58,pending
+D0508,1,Contract execution & onboarding,62,paid
+D0508,2,Delivery & final acceptance,38,paid
+D0509,1,Contract execution & onboarding,30,pending
+D0509,2,Mid-point delivery checkpoint,31,in_progress
+D0509,3,Final acceptance & closeout,39,in_progress
+D0510,1,Contract execution & onboarding,49,pending
+D0510,2,Delivery & final acceptance,51,pending
+D0511,1,Contract execution & onboarding,47,pending
+D0511,2,Mid-point delivery checkpoint,24,in_progress
+D0511,3,Final acceptance & closeout,29,pending
+D0512,1,Contract execution & onboarding,31,in_progress
+D0512,2,Mid-point delivery checkpoint,44,pending
+D0512,3,Final acceptance & closeout,25,pending
+D0513,1,Contract execution & onboarding,25,pending
+D0513,2,Phase 1 delivery,28,pending
+D0513,3,Phase 2 delivery,15,pending
+D0513,4,Final acceptance & closeout,32,pending
+D0514,1,Contract execution & onboarding,55,paid
+D0514,2,Delivery & final acceptance,45,attested
+D0515,1,Contract execution & onboarding,35,pending
+D0515,2,Delivery & final acceptance,65,pending
+D0516,1,Contract execution & onboarding,19,paid
+D0516,2,Phase 1 delivery,33,attested
+D0516,3,Phase 2 delivery,22,paid
+D0516,4,Final acceptance & closeout,26,paid
+D0517,1,Contract execution & onboarding,50,paid
+D0517,2,Delivery & final acceptance,50,attested
+D0518,1,Contract execution & onboarding,22,pending
+D0518,2,Phase 1 delivery,31,in_progress
+D0518,3,Phase 2 delivery,29,in_progress
+D0518,4,Final acceptance & closeout,18,in_progress
+D0519,1,Contract execution & onboarding,29,pending
+D0519,2,Phase 1 delivery,21,pending
+D0519,3,Phase 2 delivery,26,pending
+D0519,4,Final acceptance & closeout,24,pending
+D0520,1,Contract execution & onboarding,27,pending
+D0520,2,Phase 1 delivery,27,in_progress
+D0520,3,Phase 2 delivery,16,pending
+D0520,4,Final acceptance & closeout,30,pending
+D0521,1,Contract execution & onboarding,36,pending
+D0521,2,Mid-point delivery checkpoint,40,in_progress
+D0521,3,Final acceptance & closeout,24,in_progress
+D0522,1,Contract execution & onboarding,58,attested
+D0522,2,Delivery & final acceptance,42,pending
+D0523,1,Contract execution & onboarding,54,pending
+D0523,2,Delivery & final acceptance,46,paid
+D0524,1,Contract execution & onboarding,61,in_progress
+D0524,2,Delivery & final acceptance,39,pending
+D0525,1,Contract execution & onboarding,41,pending
+D0525,2,Mid-point delivery checkpoint,26,pending
+D0525,3,Final acceptance & closeout,33,pending
+D0526,1,Contract execution & onboarding,54,attested
+D0526,2,Delivery & final acceptance,46,attested
+D0527,1,Contract execution & onboarding,47,pending
+D0527,2,Delivery & final acceptance,53,pending
+D0528,1,Contract execution & onboarding,36,attested
+D0528,2,Mid-point delivery checkpoint,27,in_progress
+D0528,3,Final acceptance & closeout,37,pending
+D0529,1,Contract execution & onboarding,26,pending
+D0529,2,Phase 1 delivery,21,in_progress
+D0529,3,Phase 2 delivery,30,pending
+D0529,4,Final acceptance & closeout,23,pending
+D0530,1,Contract execution & onboarding,25,pending
+D0530,2,Mid-point delivery checkpoint,25,in_progress
+D0530,3,Final acceptance & closeout,50,pending
+D0531,1,Contract execution & onboarding,56,in_progress
+D0531,2,Delivery & final acceptance,44,in_progress
+D0532,1,Contract execution & onboarding,24,attested
+D0532,2,Mid-point delivery checkpoint,35,paid
+D0532,3,Final acceptance & closeout,41,attested
+D0533,1,Contract execution & onboarding,34,in_progress
+D0533,2,Delivery & final acceptance,66,in_progress
+D0534,1,Contract execution & onboarding,18,paid
+D0534,2,Phase 1 delivery,30,attested
+D0534,3,Phase 2 delivery,31,attested
+D0534,4,Final acceptance & closeout,21,attested
+D0535,1,Contract execution & onboarding,24,in_progress
+D0535,2,Mid-point delivery checkpoint,50,attested
+D0535,3,Final acceptance & closeout,26,pending
+D0536,1,Contract execution & onboarding,27,pending
+D0536,2,Phase 1 delivery,27,attested
+D0536,3,Phase 2 delivery,30,pending
+D0536,4,Final acceptance & closeout,16,pending
+D0537,1,Contract execution & onboarding,34,attested
+D0537,2,Mid-point delivery checkpoint,34,paid
+D0537,3,Final acceptance & closeout,32,attested
+D0538,1,Contract execution & onboarding,33,paid
+D0538,2,Mid-point delivery checkpoint,36,paid
+D0538,3,Final acceptance & closeout,31,paid
+D0539,1,Contract execution & onboarding,30,paid
+D0539,2,Phase 1 delivery,13,paid
+D0539,3,Phase 2 delivery,32,paid
+D0539,4,Final acceptance & closeout,25,attested
+D0540,1,Contract execution & onboarding,25,pending
+D0540,2,Mid-point delivery checkpoint,36,pending
+D0540,3,Final acceptance & closeout,39,pending
+D0541,1,Contract execution & onboarding,67,pending
+D0541,2,Delivery & final acceptance,33,pending
+D0542,1,Contract execution & onboarding,24,pending
+D0542,2,Phase 1 delivery,21,pending
+D0542,3,Phase 2 delivery,28,pending
+D0542,4,Final acceptance & closeout,27,pending
+D0543,1,Contract execution & onboarding,45,pending
+D0543,2,Mid-point delivery checkpoint,29,pending
+D0543,3,Final acceptance & closeout,26,pending
+D0544,1,Contract execution & onboarding,38,pending
+D0544,2,Phase 1 delivery,15,pending
+D0544,3,Phase 2 delivery,21,pending
+D0544,4,Final acceptance & closeout,26,pending
+D0545,1,Contract execution & onboarding,37,pending
+D0545,2,Mid-point delivery checkpoint,29,in_progress
+D0545,3,Final acceptance & closeout,34,pending
+D0546,1,Contract execution & onboarding,28,pending
+D0546,2,Phase 1 delivery,27,pending
+D0546,3,Phase 2 delivery,24,pending
+D0546,4,Final acceptance & closeout,21,pending
+D0547,1,Contract execution & onboarding,64,attested
+D0547,2,Delivery & final acceptance,36,pending
+D0548,1,Contract execution & onboarding,42,in_progress
+D0548,2,Phase 1 delivery,16,paid
+D0548,3,Phase 2 delivery,18,paid
+D0548,4,Final acceptance & closeout,24,paid
+D0549,1,Contract execution & onboarding,46,pending
+D0549,2,Delivery & final acceptance,54,attested
+D0550,1,Contract execution & onboarding,71,paid
+D0550,2,Delivery & final acceptance,29,paid
+D0551,1,Contract execution & onboarding,60,pending
+D0551,2,Delivery & final acceptance,40,in_progress
+D0552,1,Contract execution & onboarding,25,pending
+D0552,2,Phase 1 delivery,19,pending
+D0552,3,Phase 2 delivery,32,pending
+D0552,4,Final acceptance & closeout,24,pending
+D0553,1,Contract execution & onboarding,34,paid
+D0553,2,Mid-point delivery checkpoint,20,paid
+D0553,3,Final acceptance & closeout,46,paid
+D0554,1,Contract execution & onboarding,67,pending
+D0554,2,Delivery & final acceptance,33,in_progress
+D0555,1,Contract execution & onboarding,40,paid
+D0555,2,Phase 1 delivery,25,attested
+D0555,3,Phase 2 delivery,19,paid
+D0555,4,Final acceptance & closeout,16,paid
+D0556,1,Contract execution & onboarding,28,pending
+D0556,2,Delivery & final acceptance,72,pending
+D0557,1,Contract execution & onboarding,50,attested
+D0557,2,Mid-point delivery checkpoint,21,in_progress
+D0557,3,Final acceptance & closeout,29,paid
+D0558,1,Contract execution & onboarding,20,pending
+D0558,2,Phase 1 delivery,37,pending
+D0558,3,Phase 2 delivery,15,attested
+D0558,4,Final acceptance & closeout,28,pending
+D0559,1,Contract execution & onboarding,35,pending
+D0559,2,Phase 1 delivery,14,pending
+D0559,3,Phase 2 delivery,34,pending
+D0559,4,Final acceptance & closeout,17,pending
+D0560,1,Contract execution & onboarding,49,in_progress
+D0560,2,Delivery & final acceptance,51,in_progress
+D0561,1,Contract execution & onboarding,61,paid
+D0561,2,Delivery & final acceptance,39,attested
+D0562,1,Contract execution & onboarding,25,attested
+D0562,2,Phase 1 delivery,18,in_progress
+D0562,3,Phase 2 delivery,18,in_progress
+D0562,4,Final acceptance & closeout,39,pending
+D0563,1,Contract execution & onboarding,71,pending
+D0563,2,Delivery & final acceptance,29,pending
+D0564,1,Contract execution & onboarding,42,attested
+D0564,2,Delivery & final acceptance,58,pending
+D0565,1,Contract execution & onboarding,33,attested
+D0565,2,Mid-point delivery checkpoint,33,paid
+D0565,3,Final acceptance & closeout,34,in_progress
+D0566,1,Contract execution & onboarding,22,paid
+D0566,2,Mid-point delivery checkpoint,35,attested
+D0566,3,Final acceptance & closeout,43,pending
+D0567,1,Contract execution & onboarding,28,in_progress
+D0567,2,Delivery & final acceptance,72,attested
+D0568,1,Contract execution & onboarding,45,in_progress
+D0568,2,Mid-point delivery checkpoint,34,in_progress
+D0568,3,Final acceptance & closeout,21,pending
+D0569,1,Contract execution & onboarding,47,pending
+D0569,2,Mid-point delivery checkpoint,25,attested
+D0569,3,Final acceptance & closeout,28,in_progress
+D0570,1,Contract execution & onboarding,44,paid
+D0570,2,Delivery & final acceptance,56,attested
+D0571,1,Contract execution & onboarding,44,pending
+D0571,2,Delivery & final acceptance,56,in_progress
+D0572,1,Contract execution & onboarding,17,pending
+D0572,2,Phase 1 delivery,26,pending
+D0572,3,Phase 2 delivery,40,pending
+D0572,4,Final acceptance & closeout,17,pending
+D0573,1,Contract execution & onboarding,38,attested
+D0573,2,Delivery & final acceptance,62,paid
+D0574,1,Contract execution & onboarding,36,in_progress
+D0574,2,Mid-point delivery checkpoint,31,in_progress
+D0574,3,Final acceptance & closeout,33,pending
+D0575,1,Contract execution & onboarding,32,pending
+D0575,2,Mid-point delivery checkpoint,23,pending
+D0575,3,Final acceptance & closeout,45,pending
+D0576,1,Contract execution & onboarding,49,pending
+D0576,2,Delivery & final acceptance,51,pending
+D0577,1,Contract execution & onboarding,21,pending
+D0577,2,Phase 1 delivery,27,in_progress
+D0577,3,Phase 2 delivery,27,pending
+D0577,4,Final acceptance & closeout,25,pending
+D0578,1,Contract execution & onboarding,22,attested
+D0578,2,Phase 1 delivery,31,pending
+D0578,3,Phase 2 delivery,16,attested
+D0578,4,Final acceptance & closeout,31,pending
+D0579,1,Contract execution & onboarding,43,in_progress
+D0579,2,Mid-point delivery checkpoint,25,attested
+D0579,3,Final acceptance & closeout,32,pending
+D0580,1,Contract execution & onboarding,37,pending
+D0580,2,Delivery & final acceptance,63,pending
+D0581,1,Contract execution & onboarding,45,in_progress
+D0581,2,Mid-point delivery checkpoint,34,in_progress
+D0581,3,Final acceptance & closeout,21,pending
+D0582,1,Contract execution & onboarding,37,pending
+D0582,2,Mid-point delivery checkpoint,21,pending
+D0582,3,Final acceptance & closeout,42,pending
+D0583,1,Contract execution & onboarding,43,pending
+D0583,2,Delivery & final acceptance,57,in_progress
+D0584,1,Contract execution & onboarding,26,pending
+D0584,2,Mid-point delivery checkpoint,35,pending
+D0584,3,Final acceptance & closeout,39,pending
+D0585,1,Contract execution & onboarding,33,pending
+D0585,2,Phase 1 delivery,13,pending
+D0585,3,Phase 2 delivery,31,pending
+D0585,4,Final acceptance & closeout,23,pending
+D0586,1,Contract execution & onboarding,36,in_progress
+D0586,2,Mid-point delivery checkpoint,37,paid
+D0586,3,Final acceptance & closeout,27,paid
+D0587,1,Contract execution & onboarding,59,pending
+D0587,2,Delivery & final acceptance,41,pending
+D0588,1,Contract execution & onboarding,33,pending
+D0588,2,Phase 1 delivery,27,pending
+D0588,3,Phase 2 delivery,26,pending
+D0588,4,Final acceptance & closeout,14,pending
+D0589,1,Contract execution & onboarding,21,pending
+D0589,2,Phase 1 delivery,18,pending
+D0589,3,Phase 2 delivery,36,pending
+D0589,4,Final acceptance & closeout,25,in_progress
+D0590,1,Contract execution & onboarding,16,attested
+D0590,2,Phase 1 delivery,32,pending
+D0590,3,Phase 2 delivery,28,pending
+D0590,4,Final acceptance & closeout,24,pending
+D0591,1,Contract execution & onboarding,22,in_progress
+D0591,2,Mid-point delivery checkpoint,38,pending
+D0591,3,Final acceptance & closeout,40,pending
+D0592,1,Contract execution & onboarding,22,pending
+D0592,2,Mid-point delivery checkpoint,32,attested
+D0592,3,Final acceptance & closeout,46,in_progress
+D0593,1,Contract execution & onboarding,38,in_progress
+D0593,2,Delivery & final acceptance,62,paid
+D0594,1,Contract execution & onboarding,57,pending
+D0594,2,Delivery & final acceptance,43,in_progress
+D0595,1,Contract execution & onboarding,70,paid
+D0595,2,Delivery & final acceptance,30,attested
+D0596,1,Contract execution & onboarding,19,attested
+D0596,2,Mid-point delivery checkpoint,37,attested
+D0596,3,Final acceptance & closeout,44,paid
+D0597,1,Contract execution & onboarding,26,pending
+D0597,2,Mid-point delivery checkpoint,32,in_progress
+D0597,3,Final acceptance & closeout,42,pending
+D0598,1,Contract execution & onboarding,21,pending
+D0598,2,Phase 1 delivery,30,in_progress
+D0598,3,Phase 2 delivery,24,in_progress
+D0598,4,Final acceptance & closeout,25,in_progress
+D0599,1,Contract execution & onboarding,44,pending
+D0599,2,Mid-point delivery checkpoint,16,pending
+D0599,3,Final acceptance & closeout,40,pending
+D0600,1,Contract execution & onboarding,23,pending
+D0600,2,Mid-point delivery checkpoint,36,pending
+D0600,3,Final acceptance & closeout,41,pending

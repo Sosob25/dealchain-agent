@@ -1,0 +1,24 @@
+{
+  "max_discount_auto_pct": 10,
+  "approval_tiers": [
+    {
+      "approver": "auto",
+      "up_to_usd_exclusive": 50000
+    },
+    {
+      "approver": "regional_head",
+      "from_usd_inclusive": 50000,
+      "up_to_usd_inclusive": 250000
+    },
+    {
+      "approver": "vp",
+      "above_usd": 250000
+    }
+  ],
+  "max_partner_share_pct": 30,
+  "blocked_regions": [
+    "XX-RESTRICTED",
+    "YY-EMBARGOED"
+  ],
+  "min_milestones": 2
+}

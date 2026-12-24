@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+node_modules/
+chain/artifacts/
+chain/cache/
+chain/ignition/deployments/
+*.sqlite
+.DS_Store

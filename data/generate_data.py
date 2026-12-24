@@ -73,6 +73,7 @@ MILESTONE_STATUSES = ["pending", "in_progress", "attested", "paid"]
 
 POLICY = {
     "max_discount_auto_pct": 10,
+    "max_discount_with_approval_pct": 15,
     "approval_tiers": [
         {"approver": "auto", "up_to_usd_exclusive": 50_000},
         {
@@ -85,6 +86,15 @@ POLICY = {
     "max_partner_share_pct": 30,
     "blocked_regions": ["XX-RESTRICTED", "YY-EMBARGOED"],
     "min_milestones": 2,
+    "max_milestones": 4,
+    "milestone_total_pct": 100,
+    "max_partner_concentration_pct": 35,
+    "min_combined_score": 40,
+    "kyc_status_rules": {
+        "verified": "auto",
+        "pending": "compliance",
+        "failed": "block",
+    },
 }
 
 

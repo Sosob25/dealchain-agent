@@ -7,4 +7,5 @@ chain/artifacts/
 chain/cache/
 chain/ignition/deployments/
 *.sqlite
+data/approvals.sqlite
 .DS_Store

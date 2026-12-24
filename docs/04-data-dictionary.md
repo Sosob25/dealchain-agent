@@ -73,7 +73,13 @@ Example configuration only; an organisation would set its own values.
 | Key | Type | Example value / meaning |
 | --- | --- | --- |
 | `max_discount_auto_pct` | number | `10` — maximum discount auto-approved without escalation |
+| `max_discount_with_approval_pct` | number | `15` — above this discount is blocked |
 | `approval_tiers` | array | `auto` under 50,000 USD (`up_to_usd_exclusive`); `regional_head` from 50,000 to 250,000 USD; `vp` above 250,000 USD |
 | `max_partner_share_pct` | number | `30` — cap on partner revenue share |
 | `blocked_regions` | array of strings | `["XX-RESTRICTED", "YY-EMBARGOED"]` — placeholder codes, not a real sanctions list |
-| `min_milestones` | integer | `2` — minimum milestones required before final payment |
+| `min_milestones` | integer | `2` — minimum milestone count |
+| `max_milestones` | integer | `4` — maximum milestone count |
+| `milestone_total_pct` | number | `100` — required sum of milestone percentages |
+| `max_partner_concentration_pct` | number | `35` — partner share of total open pipeline value above which VP approval is required |
+| `min_combined_score` | number | `40` — combined account/partner score below which regional head review is required |
+| `kyc_status_rules` | object | `verified → auto`, `pending → compliance`, `failed → block` |

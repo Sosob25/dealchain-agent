@@ -154,6 +154,7 @@ contract DecisionLog is AccessControl {
     /// @notice True only for AutoApproved decisions or approvals resolved to Approved.
     function isApproved(bytes32 dealId) external view returns (bool) {
         Decision storage decision = _decisions[dealId];
+        if (decision.recordedAt == 0) return false;
         return
             decision.status == Status.AutoApproved ||
             decision.status == Status.Approved;

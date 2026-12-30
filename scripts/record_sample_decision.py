@@ -1,0 +1,75 @@
+"""Record one sample decision on Sepolia DecisionLog and print its Etherscan link.
+
+Prerequisites (.env in the project root):
+    SEPOLIA_RPC_URL=<https Sepolia RPC endpoint>
+    AGENT_PRIVATE_KEY=<hex private key of an active AgentRegistry signer with RECORDER_ROLE>
+
+Never prints or logs the private key. Run from the repo root:
+    python scripts/record_sample_decision.py
+"""
+
+from __future__ import annotations
+
+import hashlib
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from dotenv import load_dotenv
+
+from agent.audit import build_decision_record, record_hash
+from agent.chain_client import (
+    ChainClientConfigError,
+    ChainTransactionError,
+    DecisionLogClient,
+)
+from agent.models import DealIntent, MilestoneIntent
+from agent.policy import CheckResult, PolicyDecision
+
+
+def build_sample_record() -> dict:
+    intent = DealIntent(
+        account_id="SAMPLE-ACCOUNT-0001",
+        partner_id="SAMPLE-PARTNER-0001",
+        value_usd=45_000.0,
+        discount_pct=5.0,
+        partner_share_pct=15.0,
+        milestones=[
+            MilestoneIntent(no=1, description="Onboarding", percent=50),
+            MilestoneIntent(no=2, description="Acceptance", percent=50),
+        ],
+        rationale=["Sample Sepolia DecisionLog anchor from scripts/record_sample_decision.py"],
+        score_snapshot={"sample": True},
+    )
+    policy_version = hashlib.sha256((ROOT / "data" / "policy.json").read_bytes()).hexdigest()
+    decision = PolicyDecision(
+        status="auto_approved",
+        required_approver="none",
+        checks=[CheckResult(rule="sample", passed=True, severity="info", detail="sample decision")],
+        violations=[],
+        policy_version=policy_version,
+    )
+    record = build_decision_record(intent, decision)
+    record["record_hash"] = record_hash(record)
+    return record
+
+
+def main() -> int:
+    load_dotenv(ROOT / ".env", override=False)
+    try:
+        client = DecisionLogClient()
+        record = build_sample_record()
+        # Prints the 0x-prefixed tx hash and full Sepolia Etherscan link right after sending.
+        client.record_decision(record, uri="ipfs://dealchain/sample-sepolia-decision.json")
+    except (ChainClientConfigError, ChainTransactionError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

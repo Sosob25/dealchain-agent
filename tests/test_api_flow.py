@@ -17,6 +17,7 @@ def api(tmp_path, monkeypatch):
     db_path = tmp_path / "approvals.sqlite"
     monkeypatch.setenv("DEALCHAIN_DATA_DIR", str(data_dir))
     monkeypatch.setenv("APPROVALS_DB_PATH", str(db_path))
+    monkeypatch.setenv("CHAIN_ENABLED", "false")
     return TestClient(app), data_dir, db_path
 
 

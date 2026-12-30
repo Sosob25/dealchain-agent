@@ -13,6 +13,7 @@ from eth_account import Account
 from web3 import Web3
 from web3.providers.base import BaseProvider
 
+from agent import chain_client
 from agent.audit import canonical_json
 from agent.chain_client import (
     DEFAULT_ARTIFACT_PATH,
@@ -46,7 +47,20 @@ RECORD_DECISION_ABI = [
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function",
-    }
+    },
+    {
+        "inputs": [
+            {"internalType": "bytes32", "name": "dealId", "type": "bytes32"},
+            {"internalType": "address", "name": "approver", "type": "address"},
+            {"internalType": "uint8", "name": "approverRole", "type": "uint8"},
+            {"internalType": "bool", "name": "approved", "type": "bool"},
+            {"internalType": "bytes32", "name": "approvalHash", "type": "bytes32"},
+        ],
+        "name": "recordApproval",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function",
+    },
 ]
 
 
@@ -366,3 +380,84 @@ def test_sample_script_fails_cleanly_without_config(monkeypatch, capsys):
     assert exit_code == 1
     assert "SEPOLIA_RPC_URL" in captured.err
     assert "Traceback" not in captured.err
+
+
+def test_record_approval_encodes_exact_recordApproval_signature(config_files, capsys):
+    client, provider = make_client(config_files)
+    deal_id_hex = "0x" + "12" * 32
+
+    tx_hash = client.record_approval(
+        deal_id_hex,
+        approver="carol",  # non-address name -> falls back to signer address
+        approver_role="vp",
+        approved=True,
+        approval={"id": 7, "status": "approved", "approver": "carol"},
+    )
+
+    assert tx_hash.startswith("0x") and len(tx_hash) == 66
+    printed = capsys.readouterr().out
+    assert tx_hash in printed
+    assert f"https://sepolia.etherscan.io/tx/{tx_hash}" in printed
+
+    assert len(provider.raw_transactions) == 1
+    raw = provider.raw_transactions[0]
+    assert Account.recover_transaction(raw) == EXPECTED_SENDER
+    to_addr, calldata = decode_raw_tx(raw)
+    assert Web3.to_checksum_address(to_addr) == CONTRACT_ADDRESS
+
+    selector = Web3.keccak(text="recordApproval(bytes32,address,uint8,bool,bytes32)")[:4]
+    assert calldata[:4] == selector
+
+    deal_id_b32, approver_addr, role_u8, approved_bool, approval_hash_b32 = abi_decode(
+        ["bytes32", "address", "uint8", "bool", "bytes32"], calldata[4:]
+    )
+    assert Web3.to_hex(deal_id_b32) == deal_id_hex
+    assert Web3.to_checksum_address(approver_addr) == EXPECTED_SENDER
+    assert role_u8 == 3  # vp
+    assert approved_bool is True
+    assert len(approval_hash_b32) == 32 and approval_hash_b32 != b"\x00" * 32
+
+    # Explicit address, regional_head role and rejected (approved=False) case
+    explicit = Web3.to_checksum_address("0x2222222222222222222222222222222222222222")
+    client.record_approval(deal_id_hex, approver=explicit.lower(), approver_role="regional_head", approved=False)
+    _, calldata2 = decode_raw_tx(provider.raw_transactions[1])
+    args2 = abi_decode(["bytes32", "address", "uint8", "bool", "bytes32"], calldata2[4:])
+    assert Web3.to_checksum_address(args2[1]) == explicit
+    assert args2[2] == 2
+    assert args2[3] is False
+
+
+def test_record_approval_validates_inputs(config_files):
+    client, _ = make_client(config_files)
+    with pytest.raises(ChainClientConfigError):
+        client.record_approval("0x" + "00" * 32)
+    with pytest.raises(ChainClientConfigError):
+        client.record_approval("0x" + "11" * 32, approver_role="superuser")
+
+
+def test_module_level_wrappers_and_make_deal_id(monkeypatch):
+    init_kwargs = {}
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            init_kwargs.update(kwargs)
+
+        def record_decision(self, decision, **kwargs):
+            return "0x" + "11" * 32
+
+        def record_approval(self, deal_id, **kwargs):
+            return "0x" + "22" * 32
+
+    monkeypatch.setattr(chain_client, "DecisionLogClient", FakeClient)
+
+    tx1 = chain_client.record_decision({"status": "auto_approved"}, timeout=12)
+    assert tx1 == "0x" + "11" * 32
+    assert init_kwargs == {"timeout": 12}
+
+    tx2 = chain_client.record_approval("0x" + "ab" * 32, approved=True, timeout=9)
+    assert tx2 == "0x" + "22" * 32
+    assert init_kwargs == {"timeout": 9}
+
+    deal_id = chain_client.make_deal_id("deal-123")
+    assert len(deal_id) == 66 and deal_id.startswith("0x")
+    assert deal_id == chain_client.make_deal_id("deal-123")

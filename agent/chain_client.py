@@ -9,7 +9,9 @@ Configuration and on-chain target:
 
 Matches ``DecisionLog.recordDecision(bytes32 dealId, bytes32 recordHash,
 Status status, uint8 requiredApprover, bytes32 policyVersion, string uri)`` where
-``Status`` is ``AutoApproved=0, PendingApproval=1, Approved=2, Rejected=3``.
+``Status`` is ``AutoApproved=0, PendingApproval=1, Approved=2, Rejected=3``, and
+``DecisionLog.recordApproval(bytes32 dealId, address approver, uint8 approverRole,
+bool approved, bytes32 approvalHash)`` for human approvals/rejections.
 
 Transactions are signed locally and only raw signed transactions are sent to the
 RPC endpoint. The private key is never logged, printed or included in errors.
@@ -107,6 +109,11 @@ def to_bytes32(value: bytes | str) -> bytes:
 def keccak_decision_hash(decision: Mapping[str, Any]) -> bytes:
     """Hash a decision payload with keccak256 over canonical JSON into bytes32."""
     return Web3.keccak(text=canonical_json(dict(decision)))
+
+
+def make_deal_id(label: str) -> str:
+    """Derive a deterministic 0x-prefixed bytes32 dealId from a string label."""
+    return Web3.to_hex(Web3.keccak(text=label))
 
 
 def status_to_uint8(status: int | str) -> int:
@@ -311,6 +318,102 @@ class DecisionLogClient:
             )
         return tx_hash_hex
 
+    def record_approval(
+        self,
+        deal_id: bytes | str,
+        *,
+        approver: str | None = None,
+        approver_role: int | str = "none",
+        approved: bool = True,
+        approval: Mapping[str, Any] | BaseModel | None = None,
+        approver_address: str | None = None,
+        approval_hash: bytes | str | None = None,
+    ) -> str:
+        """Call ``DecisionLog.recordApproval`` and return the `0x` transaction hash.
+
+        Contract signature:
+        ``recordApproval(bytes32 dealId, address approver, uint8 approverRole,
+        bool approved, bytes32 approvalHash)`` (``onlyRole(APPROVER_ROLE)``).
+
+        ``deal_id`` must match the ``dealId`` used in ``recordDecision`` for the
+        ``PendingApproval`` decision. If ``approver`` (or ``approver_address``) is
+        not a non-zero Ethereum address (e.g. a human name like ``"carol"``), the
+        signer address is used as the on-chain ``approver`` while the human
+        approver identity is committed inside ``approvalHash``.
+        """
+        deal_id_bytes = to_bytes32(deal_id)
+        if deal_id_bytes == b"\x00" * 32:
+            raise ChainClientConfigError("deal_id must be non-zero bytes32.")
+
+        approver_u8 = approver_to_uint8(approver_role)
+        approved_bool = bool(approved)
+
+        candidate = approver_address or approver
+        approver_addr = None
+        if candidate and Web3.is_address(candidate):
+            checksummed = Web3.to_checksum_address(candidate)
+            if int(checksummed, 16) != 0:
+                approver_addr = checksummed
+        if approver_addr is None:
+            approver_addr = self.account.address
+
+        if approval_hash is not None:
+            approval_hash_bytes = to_bytes32(approval_hash)
+        else:
+            approval_payload = (
+                _as_dict(approval)
+                if approval is not None
+                else {"approver": approver, "approver_role": approver_role}
+            )
+            approval_hash_bytes = Web3.keccak(
+                text=canonical_json(
+                    {
+                        **approval_payload,
+                        "deal_id": Web3.to_hex(deal_id_bytes),
+                        "approved": approved_bool,
+                        "approver_label": approver,
+                    }
+                )
+            )
+        if approval_hash_bytes == b"\x00" * 32:
+            raise ChainClientConfigError("approval_hash must be non-zero bytes32.")
+
+        # Exact DecisionLog.recordApproval(bytes32,address,uint8,bool,bytes32) call.
+        tx = self.contract.functions.recordApproval(
+            deal_id_bytes,
+            approver_addr,
+            approver_u8,
+            approved_bool,
+            approval_hash_bytes,
+        ).build_transaction(
+            {
+                "from": self.account.address,
+                "nonce": self.w3.eth.get_transaction_count(self.account.address, "pending"),
+                "chainId": self.chain_id,
+            }
+        )
+
+        try:
+            signed = self.account.sign_transaction(tx)
+            tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
+        except Exception as exc:
+            raise ChainTransactionError(
+                f"Failed to submit recordApproval transaction ({type(exc).__name__})."
+            ) from exc
+
+        tx_hash_hex = _with_0x(tx_hash)
+        print(f"Transaction hash: {tx_hash_hex}", flush=True)
+        print(f"Sepolia Etherscan: {explorer_tx_url(tx_hash_hex)}", flush=True)
+
+        receipt = self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=self.timeout)
+        if int(receipt.get("status", 0)) != 1:
+            raise ChainTransactionError(
+                f"DecisionLog.recordApproval reverted on-chain (tx={tx_hash_hex}). "
+                "Ensure the signer holds APPROVER_ROLE on DecisionLog, dealId is in "
+                "PendingApproval status, and approverRole >= requiredApprover."
+            )
+        return tx_hash_hex
+
 
 def record_decision_on_chain(
     decision: Mapping[str, Any] | BaseModel,
@@ -321,3 +424,29 @@ def record_decision_on_chain(
     client_kwargs = {k: kwargs.pop(k) for k in list(kwargs) if k in client_keys}
     client = DecisionLogClient(**client_kwargs)
     return client.record_decision(decision, **kwargs)
+
+
+def record_decision(
+    decision: Mapping[str, Any] | BaseModel,
+    **kwargs: Any,
+) -> str:
+    """Module-level entry point: record a deal decision on DecisionLog.
+
+    Returns the `0x`-prefixed transaction hash. Uses ``SEPOLIA_RPC_URL`` and
+    ``AGENT_PRIVATE_KEY`` from environment / ``.env`` unless passed explicitly.
+    """
+    return record_decision_on_chain(decision, **kwargs)
+
+
+def record_approval(
+    deal_id: bytes | str,
+    **kwargs: Any,
+) -> str:
+    """Module-level entry point: resolve a PendingApproval via recordApproval.
+
+    Calls ``DecisionLog.recordApproval`` and returns its `0x` transaction hash.
+    """
+    client_keys = {"rpc_url", "private_key", "addresses_path", "artifact_path", "w3", "timeout"}
+    client_kwargs = {k: kwargs.pop(k) for k in list(kwargs) if k in client_keys}
+    client = DecisionLogClient(**client_kwargs)
+    return client.record_approval(deal_id, **kwargs)

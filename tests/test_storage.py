@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -162,8 +163,14 @@ def test_pinata_pinning_posts_canonical_json_and_returns_cid(
     assert canonical_json(inner) == canonical_json(record)
     assert Web3.keccak(text=canonical_json(inner)) == keccak_decision_hash(record)
 
-    # Local fallback must not run when Pinata succeeds
-    assert not (tmp_path / "decisions").exists()
+    # Local fallback hash-named file must not run when Pinata succeeds, but the
+    # local record cache (<CID>.json with exact canonical JSON) must be written.
+    canonical = canonical_json(record)
+    local_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    assert not (tmp_path / "decisions" / f"{local_digest}.json").exists()
+    cached_file = tmp_path / "decisions" / f"{cid}.json"
+    assert cached_file.exists()
+    assert cached_file.read_bytes() == canonical.encode("utf-8")
     _assert_secret_absent(SECRET_JWT, capsys, caplog)
 
 

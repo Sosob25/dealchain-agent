@@ -42,6 +42,24 @@ DEFAULT_ARTIFACT_PATH = (
 
 SEPOLIA_CHAIN_ID = 11155111
 SEPOLIA_EXPLORER_TX_BASE = "https://sepolia.etherscan.io/tx"
+SEPOLIA_EXPLORER_ADDRESS_BASE = "https://sepolia.etherscan.io/address"
+
+# Order of fields in `struct Decision` in DecisionLog.sol (getDecision return).
+DECISION_STRUCT_FIELDS = (
+    "dealId",
+    "recordHash",
+    "status",
+    "requiredApprover",
+    "policyVersion",
+    "uri",
+    "recordedAt",
+    "decidedAt",
+    "approver",
+    "approverRole",
+    "approvalHash",
+    "hasApproval",
+)
+DECISION_NOT_FOUND_SELECTOR = Web3.keccak(text="DecisionNotFound(bytes32)")[:4].hex()
 
 # Mirrors `enum Status { AutoApproved, PendingApproval, Approved, Rejected }`
 # in chain/contracts/DecisionLog.sol, plus Python policy status labels.
@@ -77,6 +95,24 @@ def _with_0x(tx_hash: str | bytes) -> str:
 def explorer_tx_url(tx_hash: str) -> str:
     """Return the Sepolia Etherscan URL for ``tx_hash`` (always 0x-prefixed)."""
     return f"{SEPOLIA_EXPLORER_TX_BASE}/{_with_0x(tx_hash)}"
+
+
+def explorer_address_url(address: str) -> str:
+    """Return the Sepolia Etherscan page URL for a contract or wallet address."""
+    return f"{SEPOLIA_EXPLORER_ADDRESS_BASE}/{address}"
+
+
+def load_decision_log_address(
+    addresses_path: str | Path | None = None,
+) -> str | None:
+    """Read ``DecisionLog`` address from ``chain/deployments/sepolia.json`` (no RPC)."""
+    path = Path(addresses_path) if addresses_path is not None else DEFAULT_ADDRESSES_PATH
+    try:
+        deployments = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    address = deployments.get("DecisionLog") if isinstance(deployments, dict) else None
+    return str(address) if address else None
 
 
 def _normalise_hex_key(private_key: str) -> bytes:
@@ -184,6 +220,7 @@ class DecisionLogClient:
         *,
         w3: Web3 | None = None,
         timeout: float = 180.0,
+        require_signer: bool = True,
     ) -> None:
         load_dotenv(DEFAULT_ENV_PATH, override=False)
 
@@ -193,13 +230,17 @@ class DecisionLogClient:
 
         key_text = (private_key or os.getenv("AGENT_PRIVATE_KEY", "")).strip()
         if not key_text:
-            raise ChainClientConfigError(
-                "AGENT_PRIVATE_KEY is not set (expected in .env). Use the private key of "
-                "the registered active agent signer that holds RECORDER_ROLE on DecisionLog."
-            )
-        key_bytes = _normalise_hex_key(key_text)
-        self.account = Account.from_key(key_bytes)
-        del key_bytes, key_text
+            if require_signer:
+                raise ChainClientConfigError(
+                    "AGENT_PRIVATE_KEY is not set (expected in .env). Use the private key of "
+                    "the registered active agent signer that holds RECORDER_ROLE on DecisionLog."
+                )
+            self.account = None
+        else:
+            key_bytes = _normalise_hex_key(key_text)
+            self.account = Account.from_key(key_bytes)
+            del key_bytes
+        del key_text
 
         addr_file = Path(addresses_path) if addresses_path is not None else DEFAULT_ADDRESSES_PATH
         try:
@@ -252,6 +293,8 @@ class DecisionLogClient:
         ``status`` / ``required_approver`` / ``policy_version`` default to values
         found on the decision (or its ``policy_decision`` sub-dict).
         """
+        if self.account is None:
+            raise ChainClientConfigError("AGENT_PRIVATE_KEY is required to send transactions.")
         payload = _as_dict(decision)
 
         resolved_status = status if status is not None else _lookup_field(payload, "status")
@@ -341,6 +384,8 @@ class DecisionLogClient:
         signer address is used as the on-chain ``approver`` while the human
         approver identity is committed inside ``approvalHash``.
         """
+        if self.account is None:
+            raise ChainClientConfigError("AGENT_PRIVATE_KEY is required to send transactions.")
         deal_id_bytes = to_bytes32(deal_id)
         if deal_id_bytes == b"\x00" * 32:
             raise ChainClientConfigError("deal_id must be non-zero bytes32.")
@@ -414,6 +459,78 @@ class DecisionLogClient:
             )
         return tx_hash_hex
 
+    def get_decision(self, deal_id: bytes | str) -> dict[str, Any] | None:
+        """Read a decision via ``DecisionLog.getDecision(bytes32)`` (read-only).
+
+        Returns ``None`` when the ``dealId`` has not been recorded (reverts with
+        ``DecisionNotFound`` or has ``recordedAt == 0``). Returns a dict with the
+        struct fields plus ``status_label`` and best-effort ``recorder`` (the
+        sender of the transaction that emitted ``DecisionRecorded``, since
+        ``recorder`` is not stored in the on-chain struct).
+        """
+        deal_id_bytes = to_bytes32(deal_id)
+        try:
+            raw = self.contract.functions.getDecision(deal_id_bytes).call()
+        except Exception as exc:
+            exc_text = f"{exc} {getattr(exc, 'message', '')} {getattr(exc, 'data', '')}".lower()
+            if (
+                exc.__class__.__name__ == "ContractLogicError"
+                or "decisionnotfound" in exc_text
+                or DECISION_NOT_FOUND_SELECTOR.lower() in exc_text
+            ):
+                return None
+            raise ChainTransactionError(
+                f"Failed to read DecisionLog.getDecision ({type(exc).__name__})."
+            ) from exc
+
+        if isinstance(raw, Mapping):
+            data = {k: raw[k] for k in DECISION_STRUCT_FIELDS if k in raw}
+        else:
+            values = list(raw)
+            data = {
+                key: values[idx]
+                for idx, key in enumerate(DECISION_STRUCT_FIELDS)
+                if idx < len(values)
+            }
+
+        recorded_at = int(data.get("recordedAt") or 0)
+        if recorded_at == 0:
+            return None
+
+        result: dict[str, Any] = dict(data)
+        for key in ("dealId", "recordHash", "policyVersion", "approvalHash"):
+            if isinstance(result.get(key), (bytes, bytearray)):
+                result[key] = Web3.to_hex(bytes(result[key]))
+        status_int = int(result.get("status") or 0)
+        result["status"] = status_int
+        result["status_label"] = (
+            STATUS_NAMES[status_int] if status_int in (0, 1, 2, 3) else str(status_int)
+        )
+        result["recordedAt"] = recorded_at
+        result["recorder"] = self._lookup_recorder(deal_id_bytes)
+        return result
+
+    def _lookup_recorder(self, deal_id_bytes: bytes) -> str | None:
+        """Best-effort sender lookup from the DecisionRecorded event (never raises)."""
+        try:
+            logs = self.contract.events.DecisionRecorded().get_logs(
+                fromBlock=0,
+                toBlock="latest",
+                argument_filters={"dealId": deal_id_bytes},
+            )
+            if not logs:
+                return None
+            tx_hash = logs[-1]["transactionHash"]
+            tx = self.w3.eth.get_transaction(tx_hash)
+            sender = (
+                tx.get("from")
+                if isinstance(tx, Mapping)
+                else getattr(tx, "from", None)
+            )
+            return Web3.to_checksum_address(sender) if sender else None
+        except Exception:
+            return None
+
 
 def record_decision_on_chain(
     decision: Mapping[str, Any] | BaseModel,
@@ -450,3 +567,27 @@ def record_approval(
     client_kwargs = {k: kwargs.pop(k) for k in list(kwargs) if k in client_keys}
     client = DecisionLogClient(**client_kwargs)
     return client.record_approval(deal_id, **kwargs)
+
+
+def get_decision(
+    deal_id: bytes | str,
+    **kwargs: Any,
+) -> dict[str, Any] | None:
+    """Module-level read-only entry point: fetch a decision from ``DecisionLog``.
+
+    Only ``SEPOLIA_RPC_URL`` is required (``AGENT_PRIVATE_KEY`` is optional for
+    reads unless supplied explicitly). Returns ``None`` if not recorded.
+    """
+    client_keys = {
+        "rpc_url",
+        "private_key",
+        "addresses_path",
+        "artifact_path",
+        "w3",
+        "timeout",
+        "require_signer",
+    }
+    client_kwargs = {k: kwargs.pop(k) for k in list(kwargs) if k in client_keys}
+    client_kwargs.setdefault("require_signer", False)
+    client = DecisionLogClient(**client_kwargs)
+    return client.get_decision(deal_id)

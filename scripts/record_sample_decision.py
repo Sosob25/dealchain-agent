@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from dotenv import load_dotenv
+from web3 import Web3
 
 from agent import storage
 from agent.audit import build_decision_record, record_hash
@@ -28,6 +29,8 @@ from agent.chain_client import (
     ChainClientConfigError,
     ChainTransactionError,
     DecisionLogClient,
+    keccak_decision_hash,
+    to_bytes32,
 )
 from agent.models import DealIntent, MilestoneIntent
 from agent.policy import CheckResult, PolicyDecision
@@ -65,13 +68,24 @@ def main() -> int:
     try:
         client = DecisionLogClient()
         record = build_sample_record()
+        # Human-readable string deal_id (no spaces). Stored inside the record so
+        # both the pinned JSON and --latest verification can recover it, and
+        # hashed with keccak256 into the exact bytes32 sent to recordDecision.
+        record["deal_id"] = f"dealchain-sample:{record['timestamp']}"
+        deal_id_str = record["deal_id"]
+        deal_id_bytes32_hex = Web3.to_hex(to_bytes32(deal_id_str))
+        record_hash_hex = Web3.to_hex(keccak_decision_hash(record))
+
         uri = storage.pin_json(record)
         # Prints the 0x-prefixed tx hash and full Sepolia Etherscan link right after sending.
-        client.record_decision(record, uri=uri)
+        client.record_decision(record, deal_id=deal_id_str, uri=uri)
     except (ChainClientConfigError, ChainTransactionError, PinningError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
+    print(f"Deal ID: {deal_id_str} (bytes32: {deal_id_bytes32_hex})")
+    print(f"Record hash: {record_hash_hex}")
+    print(f"URI: {uri}")
     return 0
 
 

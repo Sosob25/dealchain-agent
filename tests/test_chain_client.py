@@ -366,11 +366,23 @@ def test_sample_script_records_and_prints_etherscan_link(monkeypatch, capsys, co
     assert exit_code == 0
     assert len(provider.raw_transactions) == 1
     lines = [line for line in captured.out.splitlines() if line.strip()]
-    assert len(lines) == 2
+    assert len(lines) == 5
     assert lines[0].startswith("Transaction hash: 0x")
     tx_hash = lines[0].removeprefix("Transaction hash: ")
     assert len(tx_hash) == 66
     assert lines[1] == f"Sepolia Etherscan: https://sepolia.etherscan.io/tx/{tx_hash}"
+
+    assert lines[2].startswith("Deal ID: ") and "(bytes32: 0x" in lines[2]
+    assert lines[3].startswith("Record hash: 0x") and len(lines[3]) == len("Record hash: ") + 66
+    assert lines[4].startswith("URI: ipfs://")
+
+    _, calldata = decode_raw_tx(provider.raw_transactions[0])
+    deal_id_b32, record_hash_b32, *_ = abi_decode(
+        ["bytes32", "bytes32", "uint8", "uint8", "bytes32", "string"], calldata[4:]
+    )
+    printed_bytes32 = lines[2].split("(bytes32: ", 1)[1].rstrip(")")
+    assert printed_bytes32 == Web3.to_hex(deal_id_b32)
+    assert lines[3] == f"Record hash: {Web3.to_hex(record_hash_b32)}"
 
 
 def test_sample_script_fails_cleanly_without_config(monkeypatch, capsys):

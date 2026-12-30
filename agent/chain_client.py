@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -31,6 +32,7 @@ from pydantic import BaseModel
 from web3 import Web3
 
 from agent.audit import canonical_json
+from agent.models import DealIntent
 from agent.policy import APPROVER_RANK
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -591,3 +593,745 @@ def get_decision(
     client_kwargs.setdefault("require_signer", False)
     client = DecisionLogClient(**client_kwargs)
     return client.get_decision(deal_id)
+
+
+# ---------------------------------------------------------------------------
+# EscrowClient: MockUSDC + DealEscrow + RevenueShare on Sepolia
+# ---------------------------------------------------------------------------
+
+DEFAULT_ARTIFACTS_DIR = ROOT / "chain" / "artifacts" / "contracts"
+
+USDC_DECIMALS = 6
+BPS_TOTAL = 10_000
+MIN_MILESTONES = 2
+MAX_MILESTONES = 4
+
+DEAL_MANAGER_ROLE_NAME = "DEAL_MANAGER_ROLE"
+CONFIRMER_ROLE_NAME = "CONFIRMER_ROLE"
+ESCROW_ROLE_NAME = "ESCROW_ROLE"
+DEFAULT_ADMIN_ROLE_HASH = bytes(32)
+
+# Order of fields in `struct Deal` in DealEscrow.sol (getDeal return).
+DEAL_STRUCT_FIELDS = (
+    "dealId",
+    "payer",
+    "totalAmount",
+    "fundedAmount",
+    "releasedTotal",
+    "milestoneBps",
+    "released",
+    "releasedCount",
+    "funded",
+    "disputed",
+    "cancelled",
+    "createdAt",
+)
+
+
+def to_usdc_units(amount: int | float | str | Decimal, decimals: int = USDC_DECIMALS) -> int:
+    """Convert a human MockUSDC amount (e.g. ``45000`` or ``"1234.5"``) to base units.
+
+    Uses ``Decimal`` so float rounding never produces fractional base units.
+    """
+    try:
+        value = Decimal(str(amount))
+    except (InvalidOperation, ValueError) as exc:
+        raise ChainClientConfigError(f"Invalid USDC amount: {amount!r}") from exc
+    units = value * (Decimal(10) ** decimals)
+    if units != units.to_integral_value():
+        raise ChainClientConfigError(
+            f"USDC amount {amount!r} has more than {decimals} decimal places."
+        )
+    result = int(units)
+    if result < 0:
+        raise ChainClientConfigError(f"USDC amount must be non-negative, got {amount!r}")
+    return result
+
+
+def format_usdc(units: int, decimals: int = USDC_DECIMALS) -> str:
+    """Format integer token base units as an exact decimal USDC string (6 places)."""
+    units_int = int(units)
+    sign = "-" if units_int < 0 else ""
+    whole, frac = divmod(abs(units_int), 10**decimals)
+    return f"{sign}{whole}.{frac:0{decimals}d}"
+
+
+def _require_nonzero_address(value: str | None, label: str) -> str:
+    if not value or not isinstance(value, str) or not Web3.is_address(value):
+        raise ChainClientConfigError(f"{label} must be a valid Ethereum address, got {value!r}")
+    checksum = Web3.to_checksum_address(value)
+    if int(checksum, 16) == 0:
+        raise ChainClientConfigError(f"{label} must not be the zero address.")
+    return checksum
+
+
+def keccak_role(role_name: str) -> bytes:
+    """Return ``keccak256(role_name)`` (bytes32 role identifier)."""
+    return Web3.keccak(text=role_name)
+
+
+def intent_to_escrow_terms(
+    intent: DealIntent | Mapping[str, Any],
+    partner_address: str,
+    company_address: str,
+    *,
+    total_amount_usdc: int | float | str | Decimal | None = None,
+) -> dict[str, Any]:
+    """Map ``DealIntent`` milestones and partner share to ``DealEscrow.createDeal`` args.
+
+    - ``total_amount``: ``intent.value_usd`` (unless ``total_amount_usdc`` overrides it)
+      in 6-decimal MockUSDC base units.
+    - ``milestone_bps``: each ``DealIntent.milestones[i].percent`` * 100 (2-4 items,
+      each > 0, summing to 10,000).
+    - ``beneficiaries``: ``[partner_address, company_address]`` (partner first so
+      ``RevenueShare.deposit`` integer-division dust goes to the partner, matching
+      the Hardhat end-to-end test).
+    - ``split_bps``: ``[round(partner_share_pct * 100), 10000 - partner_bps]``.
+
+    Raises ``ChainClientConfigError`` for invalid addresses, bps totals or amounts.
+    """
+    if isinstance(intent, BaseModel):
+        data: Mapping[str, Any] = intent.model_dump(mode="json")
+    elif isinstance(intent, Mapping):
+        nested = intent.get("deal_intent") or intent.get("intent")
+        data = nested if isinstance(nested, Mapping) else intent
+    else:
+        raise ChainClientConfigError("intent must be a DealIntent or mapping.")
+
+    partner_addr = _require_nonzero_address(partner_address, "partner_address")
+    company_addr = _require_nonzero_address(company_address, "company_address")
+
+    raw_total = total_amount_usdc if total_amount_usdc is not None else data.get("value_usd")
+    if raw_total is None:
+        raise ChainClientConfigError("intent.value_usd is required to compute escrow totalAmount.")
+    total_amount = to_usdc_units(raw_total)
+    if total_amount <= 0:
+        raise ChainClientConfigError("Escrow totalAmount must be positive.")
+
+    milestones = data.get("milestones")
+    if not isinstance(milestones, (list, tuple)):
+        raise ChainClientConfigError("intent.milestones must be a list of milestone objects.")
+    if not (MIN_MILESTONES <= len(milestones) <= MAX_MILESTONES):
+        raise ChainClientConfigError(
+            f"DealEscrow requires {MIN_MILESTONES}-{MAX_MILESTONES} milestones, "
+            f"got {len(milestones)}."
+        )
+
+    milestone_bps: list[int] = []
+    for idx, item in enumerate(milestones):
+        pct = item.get("percent") if isinstance(item, Mapping) else getattr(item, "percent", None)
+        if pct is None:
+            raise ChainClientConfigError(f"Milestone {idx} is missing 'percent'.")
+        try:
+            bps_dec = Decimal(str(pct)) * Decimal(100)
+        except InvalidOperation as exc:
+            raise ChainClientConfigError(f"Invalid milestone percent at index {idx}: {pct!r}") from exc
+        if bps_dec != bps_dec.to_integral_value():
+            raise ChainClientConfigError(
+                f"Milestone {idx} percent {pct!r} does not convert to whole basis points."
+            )
+        bps = int(bps_dec)
+        if bps <= 0:
+            raise ChainClientConfigError(f"Milestone {idx} bps must be positive, got {bps}.")
+        milestone_bps.append(bps)
+    if sum(milestone_bps) != BPS_TOTAL:
+        raise ChainClientConfigError(
+            f"Milestone percentages must sum to 100% (10,000 bps), got sum {sum(milestone_bps)} bps."
+        )
+
+    raw_share = data.get("partner_share_pct")
+    if raw_share is None:
+        raise ChainClientConfigError("intent.partner_share_pct is required for splitBps.")
+    try:
+        partner_bps_dec = Decimal(str(raw_share)) * Decimal(100)
+    except InvalidOperation as exc:
+        raise ChainClientConfigError(f"Invalid partner_share_pct: {raw_share!r}") from exc
+    if partner_bps_dec != partner_bps_dec.to_integral_value():
+        raise ChainClientConfigError(
+            f"partner_share_pct {raw_share!r} does not convert to whole basis points."
+        )
+    partner_bps = int(partner_bps_dec)
+    if not (0 <= partner_bps <= BPS_TOTAL):
+        raise ChainClientConfigError(f"partner_share_pct out of range: {raw_share!r}")
+    company_bps = BPS_TOTAL - partner_bps
+
+    return {
+        "total_amount": total_amount,
+        "milestone_bps": milestone_bps,
+        "beneficiaries": [partner_addr, company_addr],
+        "split_bps": [partner_bps, company_bps],
+        "partner_share_bps": partner_bps,
+        "company_share_bps": company_bps,
+    }
+
+
+class EscrowClient:
+    """Client for ``MockUSDC``, ``DealEscrow`` and ``RevenueShare`` on Sepolia.
+
+    - Signs locally with ``private_key`` / ``AGENT_PRIVATE_KEY`` (never logs or
+      includes key material in raised error messages).
+    - Reads addresses from ``chain/deployments/sepolia.json`` and ABIs from
+      ``chain/artifacts/contracts/<Name>.sol/<Name>.json``.
+    - Every submitted transaction prints its tx hash and Sepolia Etherscan URL
+      and waits for a successful receipt (raises ``ChainTransactionError`` on
+      build/send failure, timeout or ``status == 0``).
+    - Required roles on the calling wallet (none are auto-granted here):
+      ``create_escrow`` needs ``DEAL_MANAGER_ROLE`` on ``DealEscrow``;
+      ``release_milestone`` needs ``CONFIRMER_ROLE`` on ``DealEscrow``;
+      ``fund_escrow`` needs no role but its signer must equal ``deal.payer``;
+      ``MockUSDC.mint`` is a public testnet faucet (no role) and ``approve`` is ERC-20.
+    """
+
+    def __init__(
+        self,
+        rpc_url: str | None = None,
+        private_key: str | None = None,
+        addresses_path: str | Path | None = None,
+        artifacts_dir: str | Path | None = None,
+        *,
+        w3: Web3 | None = None,
+        timeout: float = 180.0,
+        require_signer: bool = True,
+    ) -> None:
+        load_dotenv(DEFAULT_ENV_PATH, override=False)
+
+        self.rpc_url = (rpc_url or os.getenv("SEPOLIA_RPC_URL", "")).strip()
+        if not self.rpc_url:
+            raise ChainClientConfigError("SEPOLIA_RPC_URL is not set (expected in .env).")
+
+        key_text = (private_key or os.getenv("AGENT_PRIVATE_KEY", "")).strip()
+        if not key_text:
+            if require_signer:
+                raise ChainClientConfigError(
+                    "AGENT_PRIVATE_KEY is not set (expected in .env). Pass private_key or "
+                    "set require_signer=False for read-only calls."
+                )
+            self.account = None
+        else:
+            key_bytes = _normalise_hex_key(key_text)
+            self.account = Account.from_key(key_bytes)
+            del key_bytes
+        del key_text
+
+        addr_file = Path(addresses_path) if addresses_path is not None else DEFAULT_ADDRESSES_PATH
+        try:
+            deployments = json.loads(addr_file.read_text(encoding="utf-8"))
+        except FileNotFoundError as exc:
+            raise ChainClientConfigError(
+                f"Deployment file not found: {addr_file}. Deploy to Sepolia and export addresses first."
+            ) from exc
+        if not isinstance(deployments, dict):
+            raise ChainClientConfigError(f"Deployment file {addr_file} must contain a JSON object.")
+
+        required_addresses = ("MockUSDC", "DealEscrow", "RevenueShare", "DecisionLog")
+        addresses: dict[str, str] = {}
+        for key in required_addresses:
+            raw_addr = deployments.get(key)
+            if not raw_addr:
+                raise ChainClientConfigError(f"{key!r} address missing in {addr_file}")
+            addresses[key] = _require_nonzero_address(str(raw_addr), key)
+        self.addresses = addresses
+        self.mock_usdc_address = addresses["MockUSDC"]
+        self.deal_escrow_address = addresses["DealEscrow"]
+        self.revenue_share_address = addresses["RevenueShare"]
+        self.decision_log_address = addresses["DecisionLog"]
+
+        self.chain_id = int(deployments.get("chainId", SEPOLIA_CHAIN_ID))
+
+        art_dir = Path(artifacts_dir) if artifacts_dir is not None else DEFAULT_ARTIFACTS_DIR
+
+        def _load_abi(name: str) -> list[dict[str, Any]]:
+            art_file = art_dir / f"{name}.sol" / f"{name}.json"
+            try:
+                artifact = json.loads(art_file.read_text(encoding="utf-8"))
+            except FileNotFoundError as exc:
+                raise ChainClientConfigError(
+                    f"Hardhat artifact not found: {art_file}. Run `npx hardhat compile` in chain/."
+                ) from exc
+            return artifact["abi"] if isinstance(artifact, dict) else artifact
+
+        self.w3 = w3 if w3 is not None else Web3(Web3.HTTPProvider(self.rpc_url))
+        actual_chain_id = self.w3.eth.chain_id
+        if actual_chain_id != self.chain_id:
+            raise ChainClientConfigError(
+                f"Connected RPC chain id {actual_chain_id} != expected chain id {self.chain_id} "
+                f"from {addr_file}."
+            )
+
+        self.timeout = timeout
+        self.usdc = self.w3.eth.contract(
+            address=self.mock_usdc_address, abi=_load_abi("MockUSDC")
+        )
+        self.escrow = self.w3.eth.contract(
+            address=self.deal_escrow_address, abi=_load_abi("DealEscrow")
+        )
+        self.revenue_share = self.w3.eth.contract(
+            address=self.revenue_share_address, abi=_load_abi("RevenueShare")
+        )
+        self.decision_log = self.w3.eth.contract(
+            address=self.decision_log_address, abi=_load_abi("DecisionLog")
+        )
+
+    @property
+    def signer_address(self) -> str | None:
+        """Checksummed address of the default signer (``None`` if read-only)."""
+        return self.account.address if self.account is not None else None
+
+    def _secret_candidates(self, extra: tuple[str, ...] = ()) -> tuple[str, ...]:
+        candidates: list[str] = [str(s) for s in extra if s]
+        if self.account is not None:
+            bare = bytes(self.account.key).hex()
+            candidates.extend(["0x" + bare, bare])
+        for env_name in ("AGENT_PRIVATE_KEY", "PAYER_PRIVATE_KEY"):
+            env_val = os.getenv(env_name, "").strip()
+            if env_val:
+                candidates.append(env_val)
+                if env_val.startswith(("0x", "0X")):
+                    candidates.append(env_val[2:])
+        return tuple(dict.fromkeys(c for c in candidates if c))
+
+    def _redact_secrets(self, text: str, secrets: tuple[str, ...] = ()) -> str:
+        redacted = str(text)
+        for secret in self._secret_candidates(secrets):
+            if len(secret) < 32:
+                continue
+            redacted = redacted.replace(secret, "<redacted>")
+            stripped = secret[2:] if secret.startswith(("0x", "0X")) else secret
+            if len(stripped) >= 32:
+                redacted = redacted.replace(stripped, "<redacted>")
+        return redacted
+
+    def _resolve_sender(self, key_override: str | None, purpose: str):
+        """Return ``(LocalAccount, secrets_to_redact)`` for a transaction sender."""
+        if key_override and str(key_override).strip():
+            raw_key = str(key_override).strip()
+            key_bytes = _normalise_hex_key(raw_key)
+            acct = Account.from_key(key_bytes)
+            del key_bytes
+            return acct, (raw_key,)
+        if self.account is None:
+            raise ChainClientConfigError(
+                f"A private key (AGENT_PRIVATE_KEY or explicit key parameter) is required to {purpose}."
+            )
+        return self.account, ()
+
+    def _send_tx(
+        self,
+        fn_call: Any,
+        *,
+        label: str,
+        sender: Any = None,
+        secrets: tuple[str, ...] = (),
+        hint: str = "",
+    ) -> str:
+        acct = sender if sender is not None else self._resolve_sender(None, label)[0]
+        all_secrets = secrets
+        try:
+            tx = fn_call.build_transaction(
+                {
+                    "from": acct.address,
+                    "nonce": self.w3.eth.get_transaction_count(acct.address, "pending"),
+                    "chainId": self.chain_id,
+                }
+            )
+            signed = acct.sign_transaction(tx)
+            raw_tx = getattr(signed, "raw_transaction", None) or getattr(signed, "rawTransaction")
+            tx_hash = self.w3.eth.send_raw_transaction(raw_tx)
+        except Exception as exc:
+            detail = getattr(exc, "message", None) or str(exc)
+            detail = self._redact_secrets(str(detail), all_secrets)[:300]
+            msg = f"Failed to submit {label} ({type(exc).__name__}): {detail}".strip()
+            if hint:
+                msg += f" Hint: {hint}"
+            raise ChainTransactionError(msg) from None
+
+        tx_hash_hex = _with_0x(tx_hash)
+        tx_url = explorer_tx_url(tx_hash_hex)
+        print(f"{label} transaction hash: {tx_hash_hex}", flush=True)
+        print(f"Sepolia Etherscan ({label}): {tx_url}", flush=True)
+
+        try:
+            receipt = self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=self.timeout)
+        except Exception as exc:
+            detail = self._redact_secrets(str(exc), all_secrets)[:200]
+            raise ChainTransactionError(
+                f"Timed out waiting for {label} receipt (tx={tx_hash_hex}, {tx_url}): "
+                f"{type(exc).__name__} {detail}".strip()
+            ) from None
+
+        if int(receipt.get("status", 0)) != 1:
+            msg = f"{label} reverted on-chain (tx={tx_hash_hex}, {tx_url})."
+            if hint:
+                msg += f" Hint: {hint}"
+            raise ChainTransactionError(self._redact_secrets(msg, all_secrets))
+        return tx_hash_hex
+
+    # -- MockUSDC -----------------------------------------------------------
+
+    def mint_usdc(
+        self,
+        to: str,
+        amount_usdc: int | float | str | Decimal,
+        *,
+        sender_key: str | None = None,
+    ) -> str:
+        """Mint ``amount_usdc`` (human units, 6 decimals) of MockUSDC to ``to``.
+
+        ``MockUSDC.mint`` is a public testnet faucet (no role); anyone can call it
+        and pay gas, minting to ``to``. Returns the transaction hash.
+        """
+        to_addr = _require_nonzero_address(to, "to")
+        units = to_usdc_units(amount_usdc)
+        if units == 0:
+            raise ChainClientConfigError("MockUSDC.mint amount must be greater than zero.")
+        sender, secrets = self._resolve_sender(sender_key, "mint MockUSDC")
+        return self._send_tx(
+            self.usdc.functions.mint(to_addr, units),
+            label="MockUSDC.mint",
+            sender=sender,
+            secrets=secrets,
+            hint="Ensure MockUSDC is not paused.",
+        )
+
+    def approve_usdc(
+        self,
+        spender: str,
+        amount_usdc: int | float | str | Decimal,
+        *,
+        owner_key: str | None = None,
+    ) -> str:
+        """Approve ``spender`` to pull ``amount_usdc`` MockUSDC from the signer.
+
+        The signer is ``owner_key`` if given, else the client's ``AGENT_PRIVATE_KEY``
+        account. Returns the transaction hash.
+        """
+        spender_addr = _require_nonzero_address(spender, "spender")
+        units = to_usdc_units(amount_usdc)
+        owner, secrets = self._resolve_sender(owner_key, "approve MockUSDC")
+        return self._send_tx(
+            self.usdc.functions.approve(spender_addr, units),
+            label="MockUSDC.approve",
+            sender=owner,
+            secrets=secrets,
+        )
+
+    def approve_escrow(
+        self,
+        amount_usdc: int | float | str | Decimal,
+        *,
+        owner_key: str | None = None,
+    ) -> str:
+        """Approve ``DealEscrow`` to pull ``amount_usdc`` MockUSDC from the payer."""
+        return self.approve_usdc(
+            self.deal_escrow_address, amount_usdc, owner_key=owner_key
+        )
+
+    # -- DealEscrow ---------------------------------------------------------
+
+    def create_escrow(
+        self,
+        deal_id: bytes | str,
+        intent: DealIntent | Mapping[str, Any],
+        *,
+        payer: str | None = None,
+        partner_address: str,
+        company_address: str,
+        total_amount_usdc: int | float | str | Decimal | None = None,
+    ) -> str:
+        """Create an escrow on ``DealEscrow`` from a ``DealIntent``.
+
+        Calls ``createDeal(dealId, payer, totalAmount, milestoneBps,
+        beneficiaries, splitBps)``. Requires signer to hold ``DEAL_MANAGER_ROLE``
+        on ``DealEscrow`` and ``DecisionLog.isApproved(dealId)`` to be ``True``
+        (status ``AutoApproved`` or ``Approved``). Returns the transaction hash.
+        """
+        deal_id_bytes = to_bytes32(deal_id)
+        if deal_id_bytes == b"\x00" * 32:
+            raise ChainClientConfigError("deal_id must be non-zero bytes32.")
+        if payer is None and self.account is None:
+            raise ChainClientConfigError("payer is required when client has no default signer.")
+        payer_addr = _require_nonzero_address(
+            payer if payer is not None else self.account.address, "payer"
+        )
+        terms = intent_to_escrow_terms(
+            intent,
+            partner_address,
+            company_address,
+            total_amount_usdc=total_amount_usdc,
+        )
+        return self._send_tx(
+            self.escrow.functions.createDeal(
+                deal_id_bytes,
+                payer_addr,
+                terms["total_amount"],
+                terms["milestone_bps"],
+                terms["beneficiaries"],
+                terms["split_bps"],
+            ),
+            label="DealEscrow.createDeal",
+            hint=(
+                "Signer needs DEAL_MANAGER_ROLE on DealEscrow (grant via "
+                "chain/scripts/grant-escrow-roles.ts) and decisionLog.isApproved(dealId) "
+                "must be true (AutoApproved or Approved)."
+            ),
+        )
+
+    # Convenience alias matching the contract name.
+    def create_deal(self, *args: Any, **kwargs: Any) -> str:
+        """Alias for ``create_escrow`` (calls ``DealEscrow.createDeal``)."""
+        return self.create_escrow(*args, **kwargs)
+
+    def fund_escrow(
+        self,
+        deal_id: bytes | str,
+        *,
+        payer_key: str | None = None,
+    ) -> str:
+        """Call ``DealEscrow.fund(dealId)`` as the deal's payer.
+
+        ``fund`` has no role check, but ``msg.sender`` must equal ``deal.payer``
+        and must have approved DealEscrow for ``totalAmount`` MockUSDC. Signs with
+        ``payer_key`` if provided, else the client's default key.
+        """
+        deal_id_bytes = to_bytes32(deal_id)
+        sender, secrets = self._resolve_sender(payer_key, "fund escrow")
+        return self._send_tx(
+            self.escrow.functions.fund(deal_id_bytes),
+            label="DealEscrow.fund",
+            sender=sender,
+            secrets=secrets,
+            hint=(
+                "Caller must be deal.payer, with sufficient MockUSDC balance and "
+                "MockUSDC.approve(DealEscrow, totalAmount) beforehand."
+            ),
+        )
+
+    def fund(self, deal_id: bytes | str, **kwargs: Any) -> str:
+        """Alias for ``fund_escrow``."""
+        return self.fund_escrow(deal_id, **kwargs)
+
+    def release_milestone(self, deal_id: bytes | str, index: int = 0) -> str:
+        """Release milestone ``index`` (0-based: milestone 1 is ``index=0``).
+
+        Calls ``DealEscrow.confirmMilestone(bytes32 dealId, uint256 index)``.
+        Signer must hold ``CONFIRMER_ROLE`` on ``DealEscrow``; milestones release
+        strictly in order and only once. Returns the transaction hash.
+        """
+        if isinstance(index, bool) or not isinstance(index, int) or index < 0:
+            raise ChainClientConfigError(f"Milestone index must be a non-negative int, got {index!r}")
+        deal_id_bytes = to_bytes32(deal_id)
+        return self._send_tx(
+            self.escrow.functions.confirmMilestone(deal_id_bytes, int(index)),
+            label="DealEscrow.confirmMilestone",
+            hint=(
+                "Signer needs CONFIRMER_ROLE on DealEscrow (grant via "
+                "chain/scripts/grant-escrow-roles.ts), deal must be funded and "
+                "not disputed, and index must equal releasedCount."
+            ),
+        )
+
+    def confirm_milestone(self, deal_id: bytes | str, index: int = 0) -> str:
+        """Alias for ``release_milestone`` (calls ``DealEscrow.confirmMilestone``)."""
+        return self.release_milestone(deal_id, index)
+
+    def withdraw_revenue_share(self, *, beneficiary_key: str | None = None) -> str:
+        """Call ``RevenueShare.withdraw()`` to pull caller's accumulated credits."""
+        sender, secrets = self._resolve_sender(beneficiary_key, "withdraw revenue share")
+        return self._send_tx(
+            self.revenue_share.functions.withdraw(),
+            label="RevenueShare.withdraw",
+            sender=sender,
+            secrets=secrets,
+            hint="Caller must have a non-zero withdrawable balance and RevenueShare not paused.",
+        )
+
+    # -- Read-only views ----------------------------------------------------
+
+    def _call_view(self, fn_call: Any, label: str) -> Any:
+        try:
+            return fn_call.call()
+        except Exception as exc:
+            detail = self._redact_secrets(str(getattr(exc, "message", None) or exc))[:200]
+            raise ChainTransactionError(
+                f"Failed to read {label} ({type(exc).__name__}): {detail}"
+            ) from None
+
+    def get_usdc_balance(self, address: str) -> int:
+        """MockUSDC wallet balance (base units, 6 decimals) held by ``address``."""
+        addr = _require_nonzero_address(address, "address")
+        return int(self._call_view(self.usdc.functions.balanceOf(addr), "MockUSDC.balanceOf"))
+
+    def get_usdc_allowance(self, owner: str, spender: str | None = None) -> int:
+        """MockUSDC allowance granted by ``owner`` to ``spender`` (default DealEscrow)."""
+        owner_addr = _require_nonzero_address(owner, "owner")
+        spender_addr = _require_nonzero_address(
+            spender or self.deal_escrow_address, "spender"
+        )
+        return int(
+            self._call_view(
+                self.usdc.functions.allowance(owner_addr, spender_addr), "MockUSDC.allowance"
+            )
+        )
+
+    def get_withdrawable(
+        self, address: str, deal_id: bytes | str | None = None
+    ) -> int:
+        """Withdrawable RevenueShare credit in base units.
+
+        Without ``deal_id``, returns total across all deals
+        (``RevenueShare.balanceOf``); with ``deal_id``, returns the per-deal
+        ``RevenueShare.withdrawable(dealId, beneficiary)`` amount.
+        """
+        addr = _require_nonzero_address(address, "address")
+        if deal_id is None:
+            return int(
+                self._call_view(
+                    self.revenue_share.functions.balanceOf(addr),
+                    "RevenueShare.balanceOf",
+                )
+            )
+        return int(
+            self._call_view(
+                self.revenue_share.functions.withdrawable(to_bytes32(deal_id), addr),
+                "RevenueShare.withdrawable",
+            )
+        )
+
+    def get_balances(
+        self, address: str, deal_id: bytes | str | None = None
+    ) -> dict[str, Any]:
+        """Read MockUSDC wallet balance and RevenueShare withdrawable credits.
+
+        ``RevenueShare`` uses pull payments: releasing a milestone credits
+        ``withdrawable`` balances in RevenueShare (not the beneficiary's ERC-20
+        wallet balance until ``RevenueShare.withdraw()`` is called).
+        """
+        addr = _require_nonzero_address(address, "address")
+        wallet_units = self.get_usdc_balance(addr)
+        total_withdraw_units = self.get_withdrawable(addr)
+        deal_withdraw_units = (
+            self.get_withdrawable(addr, deal_id) if deal_id is not None else None
+        )
+        return {
+            "address": addr,
+            "mock_usdc_units": wallet_units,
+            "mock_usdc_formatted": format_usdc(wallet_units),
+            "withdrawable_units": total_withdraw_units,
+            "withdrawable_formatted": format_usdc(total_withdraw_units),
+            "deal_withdrawable_units": deal_withdraw_units,
+            "deal_withdrawable_formatted": (
+                format_usdc(deal_withdraw_units) if deal_withdraw_units is not None else None
+            ),
+        }
+
+    def get_deal(self, deal_id: bytes | str) -> dict[str, Any] | None:
+        """Read ``DealEscrow.getDeal(dealId)``; ``None`` if the escrow does not exist."""
+        deal_id_bytes = to_bytes32(deal_id)
+        try:
+            raw = self.escrow.functions.getDeal(deal_id_bytes).call()
+        except Exception as exc:
+            exc_text = f"{exc} {getattr(exc, 'message', '')} {getattr(exc, 'data', '')}".lower()
+            if (
+                exc.__class__.__name__ == "ContractLogicError"
+                or "dealnotfound" in exc_text
+            ):
+                return None
+            raise ChainTransactionError(
+                f"Failed to read DealEscrow.getDeal ({type(exc).__name__})."
+            ) from None
+
+        if isinstance(raw, Mapping):
+            data = {k: raw[k] for k in DEAL_STRUCT_FIELDS if k in raw}
+        else:
+            values = list(raw)
+            data = {
+                key: values[idx]
+                for idx, key in enumerate(DEAL_STRUCT_FIELDS)
+                if idx < len(values)
+            }
+
+        created_at = int(data.get("createdAt") or 0)
+        if created_at == 0:
+            return None
+
+        result: dict[str, Any] = {}
+        for key in DEAL_STRUCT_FIELDS:
+            val = data.get(key)
+            if key == "dealId":
+                result[key] = Web3.to_hex(bytes(val)) if isinstance(val, (bytes, bytearray)) else str(val)
+            elif key == "payer":
+                result[key] = Web3.to_checksum_address(val) if val else str(val)
+            elif key == "milestoneBps":
+                result[key] = [int(x) for x in (val or [])]
+            elif key == "releasedCount":
+                result[key] = int(val or 0)
+            elif key == "released":
+                result[key] = [bool(x) for x in (val or [])]
+            elif key in ("funded", "disputed", "cancelled"):
+                result[key] = bool(val)
+            else:
+                result[key] = int(val or 0)
+        return result
+
+    def is_decision_approved(self, deal_id: bytes | str) -> bool:
+        """Call ``DecisionLog.isApproved(dealId)`` (True for AutoApproved or Approved)."""
+        return bool(
+            self._call_view(
+                self.decision_log.functions.isApproved(to_bytes32(deal_id)),
+                "DecisionLog.isApproved",
+            )
+        )
+
+    def _contract_for(self, contract_name: str) -> Any:
+        key = contract_name.strip().lower().replace("_", "")
+        mapping = {
+            "dealescrow": self.escrow,
+            "escrow": self.escrow,
+            "revenueshare": self.revenue_share,
+            "revenue": self.revenue_share,
+            "decisionlog": self.decision_log,
+            "mockusdc": self.usdc,
+            "usdc": self.usdc,
+        }
+        if key not in mapping:
+            raise ChainClientConfigError(f"Unknown contract name: {contract_name!r}")
+        return mapping[key]
+
+    def has_role(self, contract_name: str, role_name: str, account: str) -> bool:
+        """Read ``hasRole(role, account)`` for ``DealEscrow`` / ``RevenueShare`` etc."""
+        contract = self._contract_for(contract_name)
+        acct_addr = _require_nonzero_address(account, "account")
+        if role_name == "DEFAULT_ADMIN_ROLE":
+            role_hash: bytes = DEFAULT_ADMIN_ROLE_HASH
+        else:
+            role_hash = bytes(
+                self._call_view(
+                    getattr(contract.functions, role_name)(),
+                    f"{contract_name}.{role_name}",
+                )
+            )
+        return bool(
+            self._call_view(
+                contract.functions.hasRole(role_hash, acct_addr),
+                f"{contract_name}.hasRole",
+            )
+        )
+
+    def escrow_role_checks(self, signer_address: str) -> dict[str, bool]:
+        """Check the three roles needed for the create/fund/release flow.
+
+        Keys:
+        - ``deal_manager_role``: ``DEAL_MANAGER_ROLE`` on DealEscrow for ``signer_address``.
+        - ``confirmer_role``: ``CONFIRMER_ROLE`` on DealEscrow for ``signer_address``.
+        - ``revenue_share_escrow_role``: ``ESCROW_ROLE`` on RevenueShare for the
+          DealEscrow contract address itself (needed during confirmMilestone).
+        """
+        return {
+            "deal_manager_role": self.has_role(
+                "DealEscrow", DEAL_MANAGER_ROLE_NAME, signer_address
+            ),
+            "confirmer_role": self.has_role("DealEscrow", CONFIRMER_ROLE_NAME, signer_address),
+            "revenue_share_escrow_role": self.has_role(
+                "RevenueShare", ESCROW_ROLE_NAME, self.deal_escrow_address
+            ),
+        }

@@ -14,7 +14,8 @@ from pydantic import BaseModel
 
 from dotenv import dotenv_values
 
-from agent import chain_client
+from agent import chain_client, storage
+from agent.storage import PinningError
 from agent.approvals import (
     DEFAULT_DB_PATH,
     AlreadyDecidedError,
@@ -126,18 +127,20 @@ def propose(
             f"proposal:{content_hash}:{record['timestamp']}:{body.proposed_by}"
         )
         try:
+            ipfs_uri = storage.pin_json(record)
             tx_hash = chain_client.record_decision(
                 record,
                 deal_id=deal_id,
-                uri=f"urn:dealchain:record:{content_hash}",
+                uri=ipfs_uri,
             )
-        except (ChainClientConfigError, ChainTransactionError) as exc:
+        except (ChainClientConfigError, ChainTransactionError, PinningError) as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
 
         tx_url = chain_client.explorer_tx_url(tx_hash)
         chain_info = {
             "enabled": True,
             "deal_id": deal_id,
+            "ipfs_uri": ipfs_uri,
             "tx_hash": tx_hash,
             "etherscan_url": tx_url,
         }
@@ -151,6 +154,7 @@ def propose(
         )
         payload.update(
             {
+                "ipfs_uri": ipfs_uri,
                 "tx_hash": tx_hash,
                 "etherscan_url": tx_url,
                 "chain": chain_info,
@@ -219,14 +223,18 @@ def _decide(
     try:
         if not prior_chain.get("tx_hash"):
             # Item was queued while chain mode was off; anchor PendingApproval first.
+            decision_record = build_decision_record(intent, decision)
+            decision_ipfs_uri = storage.pin_json(decision_record)
             proposal_tx_hash = chain_client.record_decision(
-                build_decision_record(intent, decision),
+                decision_record,
                 status="PendingApproval",
                 deal_id=deal_id,
+                uri=decision_ipfs_uri,
             )
             prior_chain = {
                 "decision_tx_hash": proposal_tx_hash,
                 "decision_etherscan_url": chain_client.explorer_tx_url(proposal_tx_hash),
+                "decision_ipfs_uri": decision_ipfs_uri,
             }
         approval_tx_hash = chain_client.record_approval(
             deal_id,
@@ -235,7 +243,7 @@ def _decide(
             approved=approved_flag,
             approval=approval_meta,
         )
-    except (ChainClientConfigError, ChainTransactionError) as exc:
+    except (ChainClientConfigError, ChainTransactionError, PinningError) as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     approval_url = chain_client.explorer_tx_url(approval_tx_hash)
@@ -247,6 +255,10 @@ def _decide(
         "approval_tx_hash": approval_tx_hash,
         "approval_etherscan_url": approval_url,
     }
+    ipfs_uri = prior_chain.get("ipfs_uri") or prior_chain.get("decision_ipfs_uri")
+    if ipfs_uri:
+        chain_info["ipfs_uri"] = ipfs_uri
+        chain_info["decision_ipfs_uri"] = ipfs_uri
     decision_tx_hash = prior_chain.get("decision_tx_hash") or prior_chain.get("tx_hash")
     if decision_tx_hash:
         chain_info["decision_tx_hash"] = decision_tx_hash

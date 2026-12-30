@@ -3,8 +3,9 @@
 Prerequisites (.env in the project root):
     SEPOLIA_RPC_URL=<https Sepolia RPC endpoint>
     AGENT_PRIVATE_KEY=<hex private key of an active AgentRegistry signer with RECORDER_ROLE>
+    PINATA_JWT=<optional Pinata JWT; falls back to local ipfs://local/<hash> store if unset>
 
-Never prints or logs the private key. Run from the repo root:
+Never prints or logs the private key or PINATA_JWT. Run from the repo root:
     python scripts/record_sample_decision.py
 """
 
@@ -20,7 +21,9 @@ if str(ROOT) not in sys.path:
 
 from dotenv import load_dotenv
 
+from agent import storage
 from agent.audit import build_decision_record, record_hash
+from agent.storage import PinningError
 from agent.chain_client import (
     ChainClientConfigError,
     ChainTransactionError,
@@ -62,9 +65,10 @@ def main() -> int:
     try:
         client = DecisionLogClient()
         record = build_sample_record()
+        uri = storage.pin_json(record)
         # Prints the 0x-prefixed tx hash and full Sepolia Etherscan link right after sending.
-        client.record_decision(record, uri="ipfs://dealchain/sample-sepolia-decision.json")
-    except (ChainClientConfigError, ChainTransactionError) as exc:
+        client.record_decision(record, uri=uri)
+    except (ChainClientConfigError, ChainTransactionError, PinningError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 

@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from agent import chain_client
+from agent import chain_client, storage
 from agent.audit import read_audit_records
 from agent.chain_client import ChainClientConfigError, ChainTransactionError
 from agent.data_access import load_accounts, load_partners, load_policy
@@ -33,8 +33,11 @@ def api_env(tmp_path, monkeypatch):
     monkeypatch.setenv("DEALCHAIN_DATA_DIR", str(data_dir))
     monkeypatch.setenv("APPROVALS_DB_PATH", str(db_path))
     monkeypatch.delenv("AUDIT_LOG_PATH", raising=False)
-    # Isolate from any real developer .env
+    # Isolate from any real developer .env and real data/decisions store
     monkeypatch.setattr(chain_client, "DEFAULT_ENV_PATH", tmp_path / "missing.env")
+    monkeypatch.setattr(storage, "DEFAULT_ENV_PATH", tmp_path / "missing.env")
+    monkeypatch.setenv("DECISIONS_STORE_DIR", str(tmp_path / "decisions"))
+    monkeypatch.delenv("PINATA_JWT", raising=False)
     monkeypatch.delenv("CHAIN_ENABLED", raising=False)
 
     decision_mock = MagicMock(return_value=TX_DECISION)

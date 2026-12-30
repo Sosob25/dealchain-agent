@@ -137,12 +137,15 @@ class FakeSepoliaProvider(BaseProvider):
 
 @pytest.fixture(autouse=True)
 def isolate_dotenv(tmp_path, monkeypatch):
-    """Never read the developer's real .env during tests."""
+    """Never read the developer's real .env or write to real data/decisions/."""
     empty_env = tmp_path / ".env"
     empty_env.write_text("", encoding="utf-8")
     monkeypatch.setattr("agent.chain_client.DEFAULT_ENV_PATH", empty_env)
+    monkeypatch.setattr("agent.storage.DEFAULT_ENV_PATH", empty_env)
+    monkeypatch.setenv("DECISIONS_STORE_DIR", str(tmp_path / "decisions"))
     monkeypatch.delenv("SEPOLIA_RPC_URL", raising=False)
     monkeypatch.delenv("AGENT_PRIVATE_KEY", raising=False)
+    monkeypatch.delenv("PINATA_JWT", raising=False)
 
 
 @pytest.fixture

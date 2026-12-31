@@ -1,5 +1,7 @@
 ![CI](https://github.com/Sosob25/dealchain-agent/actions/workflows/ci.yml/badge.svg)
 
+![CI](https://github.com/Sosob25/dealchain-agent/actions/workflows/ci.yml/badge.svg)
+
 # DealChain Agent
 
 **Policy-gated deal structuring, tamper-evident approval evidence, and programmable partner revenue-share settlement — demonstrated live on Ethereum Sepolia.**

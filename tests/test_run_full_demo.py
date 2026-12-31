@@ -30,6 +30,7 @@ APPROVER_ADDR = Account.from_key(APPROVER_PK).address
 DEPLOYER_ADDR = Account.from_key(DEPLOYER_PK).address
 
 REPO_DECISIONS_DIR = chain_client.ROOT / "data" / "decisions"
+REPO_CHECKPOINTS_DIR = chain_client.ROOT / "data" / "checkpoints"
 EXPLORER_TX = "https://sepolia.etherscan.io/tx/"
 
 
@@ -41,6 +42,11 @@ def isolated_env(tmp_path, monkeypatch):
         if REPO_DECISIONS_DIR.is_dir()
         else {}
     )
+    repo_ckpts_before = (
+        {p.name: p.read_bytes() for p in REPO_CHECKPOINTS_DIR.glob("*") if p.is_file()}
+        if REPO_CHECKPOINTS_DIR.is_dir()
+        else {}
+    )
 
     env_file = tmp_path / ".env"
     env_file.write_text("", encoding="utf-8")
@@ -50,6 +56,8 @@ def isolated_env(tmp_path, monkeypatch):
     store_dir = tmp_path / "decisions"
     store_dir.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("DECISIONS_STORE_DIR", str(store_dir))
+    ckpt_dir = tmp_path / "checkpoints"
+    monkeypatch.setenv("CHECKPOINTS_STORE_DIR", str(ckpt_dir))
 
     for var in (
         "AGENT_PRIVATE_KEY",
@@ -78,7 +86,11 @@ def isolated_env(tmp_path, monkeypatch):
         raising=False,
     )
 
-    yield {"tmp_path": tmp_path, "store_dir": store_dir}
+    yield {
+        "tmp_path": tmp_path,
+        "store_dir": store_dir,
+        "checkpoints_dir": ckpt_dir,
+    }
 
     repo_files_after = (
         {p.name: p.read_bytes() for p in REPO_DECISIONS_DIR.glob("*.json")}
@@ -86,6 +98,12 @@ def isolated_env(tmp_path, monkeypatch):
         else {}
     )
     assert repo_files_after == repo_files_before, "repo data/decisions was modified"
+    repo_ckpts_after = (
+        {p.name: p.read_bytes() for p in REPO_CHECKPOINTS_DIR.glob("*") if p.is_file()}
+        if REPO_CHECKPOINTS_DIR.is_dir()
+        else {}
+    )
+    assert repo_ckpts_after == repo_ckpts_before, "repo data/checkpoints was modified"
 
 
 def _assert_secrets_absent(text: str, secrets: list[str]) -> None:
@@ -535,3 +553,511 @@ def test_simulated_live_missing_escrow_role_stops_before_escrow_txs_and_lists_pr
     assert sent[0]["hash"] in captured.err
     assert f"{EXPLORER_TX}{sent[0]['hash']}" in captured.err
     _assert_secrets_absent(captured.out + captured.err, [AGENT_PK])
+
+
+# ---------------------------------------------------------------------------
+# Live checkpoints and --resume (mocked/fake chain clients only; never real Sepolia)
+# ---------------------------------------------------------------------------
+
+
+def _checkpoint_file(ckpt_dir: Path, deal_id_bytes: bytes) -> Path:
+    return ckpt_dir / f"{Web3.to_hex(deal_id_bytes)}.json"
+
+
+def _load_checkpoint_file(ckpt_dir: Path, deal_id_bytes: bytes) -> dict:
+    path = _checkpoint_file(ckpt_dir, deal_id_bytes)
+    assert path.is_file(), f"expected checkpoint file {path} to exist"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _save_checkpoint_file(ckpt_dir: Path, deal_id_bytes: bytes, data: dict) -> None:
+    _checkpoint_file(ckpt_dir, deal_id_bytes).write_text(
+        json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+
+def _assert_resume_sections_in_order(out: str) -> None:
+    positions = []
+    for num in range(1, 8):
+        heading = f"{num}. {rfd.SECTION_TITLES[num]}"
+        context = f"Business context: {rfd.SECTION_BUSINESS_CONTEXT[num]}"
+        assert heading in out and context in out
+        assert out.index(context) < out.index(heading)
+        positions.append(out.index(heading))
+    assert positions == sorted(positions)
+
+
+def _inject_single_failure(monkeypatch, cls, attr: str, exc_message: str) -> dict:
+    real = getattr(cls, attr)
+    flag = {"fail": True}
+
+    def wrapper(self_obj, *args, **kwargs):
+        if flag["fail"]:
+            raise chain_client.ChainTransactionError(exc_message)
+        return real(self_obj, *args, **kwargs)
+
+    monkeypatch.setattr(cls, attr, wrapper)
+    return flag
+
+
+def _get_checkpoint_step_txs(ckpt: dict) -> dict:
+    return dict(ckpt["completed_step_txs"])
+
+
+@pytest.mark.parametrize("auto_only", [True, False])
+@pytest.mark.parametrize("resume_by_label", [True, False])
+def test_resume_after_failure_at_fund(
+    auto_only, resume_by_label, fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    ckpt_dir = isolated_env["checkpoints_dir"]
+    _grant_base_agent_roles(state)
+    if not auto_only:
+        state.grant_role("DecisionLog", "APPROVER_ROLE", AGENT_ADDR)
+
+    flag = _inject_single_failure(
+        monkeypatch,
+        chain_client.EscrowClient,
+        "fund_escrow",
+        "injected RPC failure before fund broadcast",
+    )
+
+    args = ["--auto-only"] if auto_only else []
+    rc1 = rfd.main(args)
+    assert rc1 == 1
+    capsys.readouterr()
+
+    expected_prior_fns = (
+        ["recordDecision"]
+        + ([] if auto_only else ["recordApproval"])
+        + ["mint", "createDeal", "approve"]
+    )
+    assert [t["function"] for t in provider.sent_txs] == expected_prior_fns
+    assert len(state.decisions) == 1
+    deal_id_bytes = next(iter(state.decisions.keys()))
+    deal_id_hex = Web3.to_hex(deal_id_bytes)
+    assert state.deals[deal_id_bytes]["funded"] is False
+    assert state.deals[deal_id_bytes]["releasedCount"] == 0
+
+    # Checkpoint written after each completed on-chain step (and NOT after failed fund).
+    ckpt = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
+    assert isinstance(ckpt["deal_id"], str) and ckpt["deal_id"].startswith("dealchain:")
+    assert ckpt["dealId"].lower() == deal_id_hex.lower()
+    assert ckpt["intent"]["account_id"]
+    assert ckpt["intent"]["partner_id"]
+    assert "value_usd" in ckpt["intent"] and "milestones" in ckpt["intent"]
+    assert ckpt["timestamp"]
+    step_txs = _get_checkpoint_step_txs(ckpt)
+    expected_ckpt_steps = [
+        s
+        for s in ("recordDecision", "recordApproval", "mint", "createDeal", "approve")
+        if s != "recordApproval" or not auto_only
+    ]
+    assert [s["step"] for s in ckpt["completed_steps"]] == expected_ckpt_steps
+    assert list(step_txs.keys()) == expected_ckpt_steps
+    assert "fund" not in step_txs and "confirmMilestone" not in step_txs
+    sent_hashes_by_label = {
+        t["function"]: t["hash"] for t in provider.sent_txs
+    }
+    for item in ckpt["completed_steps"]:
+        assert item["tx_hash"] == sent_hashes_by_label[item["step"]]
+
+    # Resume with either the deal_id string label or the 0x bytes32 dealId.
+    flag["fail"] = False
+    tx_count_before = len(provider.sent_txs)
+    resume_arg = ckpt["deal_id"] if resume_by_label else deal_id_hex
+    rc2 = rfd.main(["--resume", resume_arg])
+    captured2 = capsys.readouterr()
+    assert rc2 == 0, f"resume failed: {captured2.err}\n{captured2.out[-4000:]}"
+    assert captured2.err == ""
+
+    new_txs = provider.sent_txs[tx_count_before:]
+    assert [t["function"] for t in new_txs] == ["fund", "confirmMilestone"]
+    all_fns = [t["function"] for t in provider.sent_txs]
+    assert all_fns == expected_prior_fns + ["fund", "confirmMilestone"]
+
+    # Same dealId, one decision on-chain, funded and milestone 1 released exactly once.
+    assert len(state.decisions) == 1
+    deal = state.deals[deal_id_bytes]
+    assert deal["funded"] is True and deal["releasedCount"] == 1
+    assert deal["released"][0] is True
+
+    out = captured2.out
+    _assert_resume_sections_in_order(out)
+    assert "Resume reconciliation" in out
+    assert "On-chain state is the source of truth" in out or "Source of truth" in out
+    assert "| PASS" in out and "live Sepolia RPC via chain_client.get_decision" in out
+    assert "OK (partner + company == milestone release)" in out
+    assert f"{rfd.format_usdc(deal['releasedTotal'])} mUSDC" in out
+
+    # Section 7 lists both prior-run confirmed txs and new txs for the deal.
+    summary_part = out[out.index("7. " + rfd.SECTION_TITLES[7]):]
+    for t in provider.sent_txs:
+        assert t["hash"] in summary_part
+        assert f"{EXPLORER_TX}{t['hash']}" in summary_part
+    assert "on-chain (prior run)" in summary_part
+
+    # Checkpoint updated with fund and confirmMilestone tx hashes after resume.
+    ckpt_after = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
+    step_txs_after = _get_checkpoint_step_txs(ckpt_after)
+    new_by_label = {t["function"]: t["hash"] for t in new_txs}
+    assert step_txs_after["fund"] == new_by_label["fund"]
+    assert step_txs_after["confirmMilestone"] == new_by_label["confirmMilestone"]
+    _assert_secrets_absent(
+        json.dumps(ckpt_after) + out + captured2.err,
+        [AGENT_PK, APPROVER_PK],
+    )
+
+    # Unmodified verify_decision CLI still passes on the resumed deal and fails on tamper.
+    assert verify_decision.main([deal_id_hex]) == 0
+    assert "| PASS" in capsys.readouterr().out
+    assert verify_decision.main([deal_id_hex, "--tamper"]) == 1
+    assert "| FAIL" in capsys.readouterr().out
+
+
+def test_resume_after_failure_between_record_decision_and_record_approval(
+    fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    ckpt_dir = isolated_env["checkpoints_dir"]
+    _grant_base_agent_roles(state)
+    state.grant_role("DecisionLog", "APPROVER_ROLE", AGENT_ADDR)
+
+    flag = _inject_single_failure(
+        monkeypatch,
+        chain_client.DecisionLogClient,
+        "record_approval",
+        "injected failure before recordApproval",
+    )
+
+    rc1 = rfd.main([])
+    assert rc1 == 1
+    capsys.readouterr()
+    assert [t["function"] for t in provider.sent_txs] == ["recordDecision"]
+    deal_id_bytes = next(iter(state.decisions.keys()))
+    dec = state.decisions[deal_id_bytes]
+    assert dec["status"] == 1  # PendingApproval on-chain
+
+    ckpt = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
+    assert list(_get_checkpoint_step_txs(ckpt).keys()) == ["recordDecision"]
+
+    flag["fail"] = False
+    tx_count_before = len(provider.sent_txs)
+    rc2 = rfd.main(["--resume", ckpt["deal_id"]])
+    captured2 = capsys.readouterr()
+    assert rc2 == 0, f"resume failed: {captured2.err}"
+    new_fns = [t["function"] for t in provider.sent_txs[tx_count_before:]]
+    assert new_fns == [
+        "recordApproval",
+        "mint",
+        "createDeal",
+        "approve",
+        "fund",
+        "confirmMilestone",
+    ]
+    assert state.decisions[deal_id_bytes]["status"] == 2  # Approved
+    assert state.deals[deal_id_bytes]["releasedCount"] == 1
+    assert "| PASS" in captured2.out
+    assert "OK (partner + company == milestone release)" in captured2.out
+
+
+@pytest.mark.parametrize(
+    "scenario", ["funded_not_released", "chain_ahead_of_checkpoint_after_release"]
+)
+def test_resume_when_escrow_already_funded_no_double_fund(
+    scenario, fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    ckpt_dir = isolated_env["checkpoints_dir"]
+    _grant_base_agent_roles(state)
+
+    if scenario == "funded_not_released":
+        flag = _inject_single_failure(
+            monkeypatch,
+            chain_client.EscrowClient,
+            "release_milestone",
+            "injected failure before confirmMilestone",
+        )
+        rc1 = rfd.main(["--auto-only"])
+        assert rc1 == 1
+        capsys.readouterr()
+
+        deal_id_bytes = next(iter(state.decisions.keys()))
+        assert [t["function"] for t in provider.sent_txs] == [
+            "recordDecision",
+            "mint",
+            "createDeal",
+            "approve",
+            "fund",
+        ]
+        deal = state.deals[deal_id_bytes]
+        assert deal["funded"] is True and deal["releasedCount"] == 0
+        ckpt = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
+        assert "fund" in _get_checkpoint_step_txs(ckpt)
+
+        flag["fail"] = False
+        tx_count_before = len(provider.sent_txs)
+        rc2 = rfd.main(["--resume", Web3.to_hex(deal_id_bytes)])
+        captured2 = capsys.readouterr()
+        assert rc2 == 0, f"resume failed: {captured2.err}\n{captured2.out[-4000:]}"
+        assert captured2.err == ""
+
+        new_txs = provider.sent_txs[tx_count_before:]
+        assert [t["function"] for t in new_txs] == ["confirmMilestone"]
+        assert [t["function"] for t in provider.sent_txs].count("fund") == 1
+        assert [t["function"] for t in provider.sent_txs].count("createDeal") == 1
+        assert state.deals[deal_id_bytes]["releasedCount"] == 1
+        assert "Escrow already funded on-chain" in captured2.out
+        assert "OK (partner + company == milestone release)" in captured2.out
+        assert "| PASS" in captured2.out
+        assert verify_decision.main([Web3.to_hex(deal_id_bytes)]) == 0
+        capsys.readouterr()
+    else:
+        # Full successful run, then simulate crash after confirmMilestone but before
+        # checkpoint write: checkpoint is stale (missing fund and confirmMilestone)
+        # while chain has both completed. Chain is source of truth -> zero new txs.
+        rc1 = rfd.main(["--auto-only"])
+        assert rc1 == 0
+        capsys.readouterr()
+
+        deal_id_bytes = next(iter(state.decisions.keys()))
+        deal_id_hex = Web3.to_hex(deal_id_bytes)
+        ckpt = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
+        for stale_step in ("fund", "confirmMilestone"):
+            ckpt["completed_step_txs"].pop(stale_step, None)
+            ckpt["step_tx_hashes"].pop(stale_step, None)
+            if stale_step in ckpt["completed_step_names"]:
+                ckpt["completed_step_names"].remove(stale_step)
+            ckpt["completed_steps"] = [
+                s for s in ckpt["completed_steps"] if s["step"] != stale_step
+            ]
+        _save_checkpoint_file(ckpt_dir, deal_id_bytes, ckpt)
+
+        withdrawable_before = dict(state.withdrawable_deal)
+        deal_before = dict(state.deals[deal_id_bytes])
+        tx_count_before = len(provider.sent_txs)
+
+        rc2 = rfd.main(["--resume", ckpt["deal_id"]])
+        captured2 = capsys.readouterr()
+        assert rc2 == 0, f"resume failed: {captured2.err}\n{captured2.out[-4000:]}"
+        assert captured2.err == ""
+        assert len(provider.sent_txs) == tx_count_before  # zero new transactions
+        assert state.deals[deal_id_bytes]["releasedCount"] == deal_before["releasedCount"] == 1
+        assert state.withdrawable_deal == withdrawable_before  # no double credit
+        assert "ALREADY released on-chain before this resume" in captured2.out
+        assert "OK (partner + company == milestone release)" in captured2.out
+        assert "| PASS" in captured2.out
+        _ = deal_id_hex
+
+
+@pytest.mark.parametrize(
+    "mismatch_kind",
+    [
+        "fund_claimed_chain_unfunded",
+        "confirm_claimed_chain_unreleased",
+        "record_tampered",
+        "deal_id_field_mismatch",
+        "label_hash_mismatch",
+        "uri_mismatch",
+    ],
+)
+def test_resume_checkpoint_chain_mismatch_aborts_without_sending_txs(
+    mismatch_kind, fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    ckpt_dir = isolated_env["checkpoints_dir"]
+    _grant_base_agent_roles(state)
+
+    flag = _inject_single_failure(
+        monkeypatch,
+        chain_client.EscrowClient,
+        "fund_escrow",
+        "injected failure at fund",
+    )
+    rc1 = rfd.main(["--auto-only"])
+    assert rc1 == 1
+    capsys.readouterr()
+    flag["fail"] = False  # failure removed: only mismatch guard must block resume
+
+    deal_id_bytes = next(iter(state.decisions.keys()))
+    ckpt = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
+
+    if mismatch_kind == "fund_claimed_chain_unfunded":
+        ckpt["completed_steps"].append(
+            {
+                "step": "fund",
+                "label": "DealEscrow.fund",
+                "tx_hash": "0x" + "ab" * 32,
+            }
+        )
+        ckpt["completed_step_names"].append("fund")
+        ckpt["completed_step_txs"]["fund"] = "0x" + "ab" * 32
+        ckpt["step_tx_hashes"]["fund"] = "0x" + "ab" * 32
+        _save_checkpoint_file(ckpt_dir, deal_id_bytes, ckpt)
+    elif mismatch_kind == "confirm_claimed_chain_unreleased":
+        # Even with deal already created on-chain, claim confirmMilestone done when chain is not released.
+        ckpt["completed_step_txs"]["confirmMilestone"] = "0x" + "cd" * 32
+        ckpt["completed_step_names"].append("confirmMilestone")
+        ckpt["completed_steps"].append(
+            {
+                "step": "confirmMilestone",
+                "label": "DealEscrow.confirmMilestone",
+                "tx_hash": "0x" + "cd" * 32,
+            }
+        )
+        _save_checkpoint_file(ckpt_dir, deal_id_bytes, ckpt)
+    elif mismatch_kind == "record_tampered":
+        ckpt["record"]["deal_intent"]["value_usd"] = float(
+            ckpt["record"]["deal_intent"]["value_usd"]
+        ) + 1234.0
+        _save_checkpoint_file(ckpt_dir, deal_id_bytes, ckpt)
+    elif mismatch_kind == "deal_id_field_mismatch":
+        ckpt["dealId"] = "0x" + "99" * 32
+        _save_checkpoint_file(ckpt_dir, deal_id_bytes, ckpt)
+    elif mismatch_kind == "label_hash_mismatch":
+        ckpt["deal_id"] = "dealchain:wrong:label:" + ckpt["deal_id"].rsplit(":", 1)[-1]
+        # Keep dealId field consistent with requested b32 so label-vs-bytes32 check triggers.
+        ckpt["record"]["deal_id"] = ckpt["deal_id"]
+        ckpt["record_hash_keccak"] = Web3.to_hex(rfd.keccak_decision_hash(ckpt["record"]))
+        _save_checkpoint_file(ckpt_dir, deal_id_bytes, ckpt)
+    elif mismatch_kind == "uri_mismatch":
+        ckpt["uri"] = "ipfs://local/" + "00" * 32
+        _save_checkpoint_file(ckpt_dir, deal_id_bytes, ckpt)
+
+    tx_count_before = len(provider.sent_txs)
+    rc2 = rfd.main(["--resume", Web3.to_hex(deal_id_bytes)])
+    captured2 = capsys.readouterr()
+    assert rc2 == 1
+    assert len(provider.sent_txs) == tx_count_before  # zero transactions broadcast
+    assert "Error:" in captured2.err
+    assert "mismatch" in captured2.err.lower() or "integrity" in captured2.err.lower()
+    if mismatch_kind == "fund_claimed_chain_unfunded":
+        assert "fund" in captured2.err and "funded=False" in captured2.err
+    _assert_secrets_absent(captured2.out + captured2.err, [AGENT_PK])
+
+
+def test_resume_missing_checkpoint_aborts_without_sending_txs(
+    fake_chain_env, capsys
+):
+    _grant_base_agent_roles(fake_chain_env["state"])
+    missing_label = "dealchain:NOPE:DOES_NOT_EXIST:2099-01-01T00:00:00+00:00"
+    rc = rfd.main(["--resume", missing_label])
+    captured = capsys.readouterr()
+    assert rc == 1
+    assert "No checkpoint found" in captured.err
+    assert fake_chain_env["provider"].sent_txs == []
+
+
+def test_live_checkpoint_contents_and_no_secrets_or_rpc_urls(
+    fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    jwt_secret = "pinata.jwt.checkpoint-secret.abcdef1234567890"
+    sepolia_pk = "cd" * 32  # bare hex form
+    payer_pk = "0x" + "44" * 32
+    rpc_url = "https://sepolia.example.invalid/v3/rpc-api-key-9988776655441122"
+    monkeypatch.setenv("PINATA_JWT", jwt_secret)
+    monkeypatch.setenv("SEPOLIA_PRIVATE_KEY", sepolia_pk)
+    monkeypatch.setenv("PAYER_PRIVATE_KEY", payer_pk)
+    monkeypatch.setenv("SEPOLIA_RPC_URL", rpc_url)
+
+    # Offline pin stub (so PINATA_JWT in env never triggers a real Pinata HTTP upload).
+    def fake_pin_json(record):
+        uri, _path = rfd._pin_local_only(record)
+        return uri
+
+    monkeypatch.setattr(storage, "pin_json", fake_pin_json)
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    ckpt_dir = isolated_env["checkpoints_dir"]
+    _grant_base_agent_roles(state)
+
+    rc = rfd.main(["--auto-only"])
+    assert rc == 0, f"run failed: {capsys.readouterr().err}"
+    captured = capsys.readouterr()
+
+    deal_id_bytes = next(iter(state.decisions.keys()))
+    ckpt_path = _checkpoint_file(ckpt_dir, deal_id_bytes)
+    assert ckpt_path.name == f"{Web3.to_hex(deal_id_bytes)}.json"
+    raw_text = ckpt_path.read_text(encoding="utf-8")
+    ckpt = json.loads(raw_text)
+
+    _assert_secrets_absent(
+        raw_text, [AGENT_PK, APPROVER_PK, PAYER_PK, "0x" + sepolia_pk, sepolia_pk, jwt_secret]
+    )
+    assert rpc_url not in raw_text and "rpc-api-key-9988776655441122" not in raw_text
+    _assert_secrets_absent(
+        captured.out + captured.err,
+        [AGENT_PK, APPROVER_PK, PAYER_PK, "0x" + sepolia_pk, sepolia_pk, jwt_secret],
+    )
+
+    # Required schema fields: deal_id string, bytes32 dealId, DealIntent fields, steps+tx hashes, timestamp.
+    assert isinstance(ckpt["deal_id"], str) and ckpt["deal_id"].startswith("dealchain:")
+    assert ckpt["dealId"].lower() == Web3.to_hex(deal_id_bytes).lower()
+    for field in ("account_id", "partner_id", "value_usd", "discount_pct", "partner_share_pct", "milestones", "rationale"):
+        assert field in ckpt["intent"], f"missing DealIntent field {field}"
+    assert isinstance(ckpt["timestamp"], str) and ckpt["timestamp"]
+    completed_names = [s["step"] for s in ckpt["completed_steps"]]
+    assert completed_names == [
+        "recordDecision",
+        "mint",
+        "createDeal",
+        "approve",
+        "fund",
+        "confirmMilestone",
+    ]
+    actual_hashes = {t["function"]: t["hash"] for t in provider.sent_txs}
+    for item in ckpt["completed_steps"]:
+        assert item["tx_hash"] == actual_hashes[item["step"]]
+        assert chain_client.explorer_tx_url(item["tx_hash"]).startswith(
+            "https://sepolia.etherscan.io/tx/0x"
+        )
+
+    # Defense-in-depth: write_checkpoint also scrubs secret fields and embedded secret strings.
+    unit_dir = isolated_env["tmp_path"] / "unit_ckpt"
+    out_path = rfd.write_checkpoint(
+        deal_id_label=ckpt["deal_id"],
+        deal_id_bytes32=deal_id_bytes,
+        intent_fields={"account_id": "A0015", "note": f"accidentally embedded {AGENT_PK} and {jwt_secret}"},
+        completed_steps={"recordDecision": provider.sent_txs[0]["hash"]},
+        extra={"private_key": AGENT_PK, "pinata_jwt": jwt_secret, "api_key": "topsecretapikey"},
+        directory=unit_dir,
+    )
+    unit_raw = out_path.read_text(encoding="utf-8")
+    _assert_secrets_absent(unit_raw, [AGENT_PK, jwt_secret, "topsecretapikey"])
+    unit_data = json.loads(unit_raw)
+    assert "private_key" not in unit_data and "pinata_jwt" not in unit_data and "api_key" not in unit_data
+
+
+def test_dry_run_writes_no_checkpoints_and_rejects_resume(
+    monkeypatch, capsys, isolated_env
+):
+    ckpt_dir = isolated_env["checkpoints_dir"]
+
+    rc = rfd.main(["--dry-run", "--auto-only"])
+    assert rc == 0
+    capsys.readouterr()
+    files_after_dry = (
+        [p for p in ckpt_dir.rglob("*") if p.is_file()] if ckpt_dir.exists() else []
+    )
+    assert files_after_dry == []
+
+    # --resume + --dry-run must fail cleanly with exit 1 and never touch chain clients.
+    mock_dl = MagicMock(side_effect=AssertionError("DecisionLogClient used"))
+    mock_esc = MagicMock(side_effect=AssertionError("EscrowClient used"))
+    monkeypatch.setattr(rfd, "DecisionLogClient", mock_dl)
+    monkeypatch.setattr(rfd, "EscrowClient", mock_esc)
+
+    rc2 = rfd.main(["--dry-run", "--resume", "dealchain:A0015:P012:2026-01-01T00:00:00+00:00"])
+    captured = capsys.readouterr()
+    assert rc2 == 1
+    assert "--resume cannot be combined with --dry-run" in captured.err
+    assert mock_dl.call_count == 0 and mock_esc.call_count == 0
+    files_after_reject = (
+        [p for p in ckpt_dir.rglob("*") if p.is_file()] if ckpt_dir.exists() else []
+    )
+    assert files_after_reject == []
+

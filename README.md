@@ -272,9 +272,23 @@ python scripts/run_full_demo.py --auto-only
 
 What to expect:
 
-- **New identifiers every run:** `deal_id` embeds a fresh UTC timestamp (`dealchain:A0015:P012:<new timestamp>`), producing a new `bytes32 dealId`, new `recordHash` (timestamp changes canonical JSON), new IPFS/local URI, and new transaction hashes.
+- **New identifiers every run (unless `--resume` is passed):** `deal_id` embeds a fresh UTC timestamp (`dealchain:A0015:P012:<new timestamp>`), producing a new `bytes32 dealId`, new `recordHash` (timestamp changes canonical JSON), new IPFS/local URI, and new transaction hashes. `--resume` is the explicit exception: it reuses the checkpoint's original `deal_id`, frozen record (`recordHash`) and `policyVersion`.
 - **4 to 6 transactions:** `recordDecision`, `createDeal`, `fund`, and `confirmMilestone` always run on a clean pair; `MockUSDC.mint` runs only if payer balance `< totalAmount` and `MockUSDC.approve` only if current allowance `< totalAmount` (re-runs with leftover balance/allowance skip those steps). `recordApproval` is **not** needed for `--auto-only`. Each transaction waits for a confirmed receipt; failed receipts raise an error and the script lists all tracked transactions before stopping.
 - **Preflight timing:** recorder roles (`RECORDER_ROLE` and active `AgentRegistry` signer) — and `APPROVER_ROLE` if policy needs approval — are checked **before** Section 4 `recordDecision` is broadcast. Escrow gates (`isApproved` and escrow roles) are checked **before** Section 6 escrow transactions, **after** Section 4 anchoring has already occurred — so a missing escrow role can leave a valid anchored decision on Sepolia with no escrow created yet.
+- **Live checkpoints (automatic):** in live mode (never `--dry-run`), the script writes `data/checkpoints/<bytes32 dealId>.json` (git-ignored) after each completed on-chain step (`recordDecision`, `recordApproval` if any, `mint`, `createDeal`, `approve`, `fund`, `confirmMilestone`). Each checkpoint stores the `deal_id` string label, bytes32 `dealId`, `DealIntent` fields, frozen `record`/`policy_decision`, completed steps with tx hashes, and UTC timestamps; secret fields and env private keys / `PINATA_JWT` values are stripped before writing.
+
+Resuming an interrupted live run:
+
+```powershell
+# Pass either the deal_id string label or the 0x bytes32 dealId (printed in the run and checkpoint filename):
+python scripts/run_full_demo.py --resume "dealchain:A0015:P012:<original timestamp>"
+python scripts/run_full_demo.py --resume 0x<64-hex-bytes32-dealId>
+```
+
+How `--resume` behaves:
+- **Reads on-chain state as the source of truth:** loads the checkpoint, then reads `DecisionLog.getDecision` and `DealEscrow.getDeal` (`funded`, `released`, `releasedCount`, terms, payer). Steps already done on-chain are skipped — no double `recordDecision`/`recordApproval`, no double `createDeal`, no double `fund` (`AlreadyFunded` is avoided by checking `funded` first), no double `confirmMilestone`. If the chain is ahead of the checkpoint (e.g. a crash right after confirmation), it still skips the already-confirmed step.
+- **Keeps the same deal identity:** reuses the checkpoint's `deal_id`, frozen `record` and `policy_decision`, so `dealId`, `recordHash` and `policyVersion` stay identical. Section 5 verification runs normally (live `chain_client.get_decision` read and 3-check PASS gate) before remaining Section 6 steps proceed; Section 7 lists prior-attempt tx hashes (marked `on-chain (prior run)`) alongside any new txs.
+- **Aborts before sending transactions on contradiction:** if the checkpoint and chain disagree (e.g. checkpoint says `fund` completed while chain says `funded=false`, `recordHash`/`uri`/terms mismatch, tampered checkpoint `record` whose keccak256 no longer matches, Rejected decision, or cancelled/disputed deal), the script exits non-zero with a mismatch explanation and broadcasts **zero** new transactions. `--resume` cannot be combined with `--dry-run`.
 
 Live prerequisites and role grants:
 
@@ -379,7 +393,7 @@ Advancement between phases is governed by explicit sign-off gates — security, 
 - Use real, externally held testnet wallets for partner and treasury beneficiaries (`--partner-address`, `--company-address`, `COMPANY_TREASURY_ADDRESS`) and execute a verified `RevenueShare.withdraw()` end-to-end so wallet balances change on-chain.
 - Make both `verify_decision.py` and `run_full_demo.py` Section 5's pass/fail gate (`ok`) fail unless on-chain `policyVersion`, `status`, and `requiredApprover` match `policy_version`, `policy_decision.status`, and `policy_decision.required_approver` inside the hash-verified JSON (closing the recorder-trust gap at the verification layer, alongside contract checks where feasible).
 - Demonstrate third-party retrieval via a reliable, TLS-verifiable IPFS path (e.g., dedicated/authenticated Pinata gateway or pinned multi-provider setup) from a clean environment without local cache.
-- Make deal execution state machine explicit: persist per-step tx hashes and statuses for idempotent resume rather than starting a new timestamped `deal_id` on every run; reconcile API SQLite state with chain transaction receipts on failure.
+- Make deal execution state machine explicit: `run_full_demo.py` live mode now persists per-step tx hashes/statuses to `data/checkpoints/<bytes32>.json` and supports chain-reconciled `--resume` (without starting a new timestamped `deal_id`); extend explicit state-machine persistence and on-failure reconciliation of API SQLite approval state (`data/approvals.sqlite`) with chain transaction receipts to the API service.
 - Enforce stricter input validation (`partner_address`/`company_address` explicitly configured non-burn addresses, reject zero/burn/label-only addresses in non-demo config); build a minimal read-only role-scoped review UI only after core semantics are fixed.
 
 ### Phase 2 — Smart-contract security, custody, and audit *(Gate: independent security audit passed + remediation verified)*

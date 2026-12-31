@@ -10,3 +10,4 @@ chain/ignition/deployments/
 data/approvals.sqlite
 data/decisions/
 .DS_Store
+data/checkpoints/

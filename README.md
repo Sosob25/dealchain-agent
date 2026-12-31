@@ -462,9 +462,9 @@ Advancement between phases is governed by explicit sign-off gates — security, 
 | Tests & CI | `tests/` (225 Python tests), `.github/workflows/ci.yml` (`pytest` + Hardhat `npx hardhat test`), `chain/test/` (38 Hardhat tests) |
 | Data (synthetic) | `data/generate_data.py`, `data/accounts.csv`, `data/partners.csv`, `data/deals.csv`, `data/milestones.csv`, `data/policy.json` |
 
-**Documentation note:** `docs/01-business-brief.md` through `docs/07-contracts-spec.md` include early design proposals (several carry "Status: design proposal" headers) and use some design-stage function names such as `createEscrow`, `attestMilestone`, or `addApproval`. **This README and `docs/INTERVIEW_KIT.md` describe the implemented code and deployed contracts**, whose actual entry points are:
+**Documentation note:** `docs/01-business-brief.md` through `docs/07-contracts-spec.md` include early design proposals (several carry "Status: design proposal" headers) and use some design-stage function names such as `createEscrow`, `attestMilestone`, or `addApproval`. **This README and `docs/EXECUTIVE_WALKTHROUGH.md` describe the implemented code and deployed contracts**, whose actual entry points are:
 - `DecisionLog`: `recordDecision`, `recordApproval`, `getDecision`, `isApproved`
 - `DealEscrow`: `createDeal`, `fund`, `confirmMilestone`, `raiseDispute`, `resolveDispute`, `cancelDeal`, `getDeal`
 - `RevenueShare` (deployed v1): `configureSplit` (called internally by `DealEscrow`), `deposit` (called by `DealEscrow`), `withdraw` (called by beneficiary), `withdrawable`, `balanceOf` — plus, in the updated **local source only** (not yet deployed), `withdrawForDeal(bytes32)`, `withdrawUpTo(uint256)` and `trackedDealCount(address)` (and `withdraw()` bounded to `MAX_WITHDRAW_BATCH = 100` deals per call)
 
-For a presenter-ready walkthrough, 10 executive Q&As, and the 3 core business metrics to track, see **[`docs/INTERVIEW_KIT.md`](docs/INTERVIEW_KIT.md)**.
+For a presenter-ready walkthrough, 10 executive Q&As, and the 3 core business metrics to track, see **[`docs/EXECUTIVE_WALKTHROUGH.md`](docs/EXECUTIVE_WALKTHROUGH.md)**.

@@ -45,6 +45,7 @@ if str(ROOT) not in sys.path:
 from agent import chain_client, storage
 from agent.chain_client import ChainClientConfigError, ChainTransactionError
 from agent.storage import FetchError
+from agent.verification import evaluate_record_verification
 
 
 def _to_hex_0x(value: Any) -> str:
@@ -376,18 +377,20 @@ def main(argv: list[str] | None = None) -> int:
         tamper_row = ("tamper mode", "off")
 
     recomputed_hash = recompute_record_hash(record_to_hash)
-    matches = bool(onchain_hash) and onchain_hash.lower() == recomputed_hash.lower()
+    checks = evaluate_record_verification(record_to_hash, decision, onchain_hash, recomputed_hash)
 
     rows = base_rows + [
         ("source", source),
         ("recordHash (recomputed)", recomputed_hash),
         tamper_row,
-        ("hash match", "yes" if matches else "no"),
-        ("RESULT", "PASS" if matches else "FAIL"),
+        ("status consistent", "yes" if checks["status_consistent"] else "no"),
+        ("policy_version match", "yes" if checks["policy_version_match"] else "no"),
+        ("hash match", "yes" if checks["hash_match"] else "no"),
+        ("RESULT", "PASS" if checks["ok"] else "FAIL"),
     ]
     print(render_table(rows))
     _print_contract_link(decision)
-    return 0 if matches else 1
+    return 0 if checks["ok"] else 1
 
 
 if __name__ == "__main__":

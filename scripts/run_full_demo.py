@@ -107,6 +107,7 @@ from scripts.verify_decision import (
     recompute_record_hash,
     resolve_record,
 )
+from agent.verification import evaluate_record_verification
 
 BPS_TOTAL = 10_000
 
@@ -1123,7 +1124,7 @@ class FullDemoRunner:
             raise RuntimeError(f"Verification FAILED: could not resolve pinned record JSON ({type(exc).__name__}).") from exc
 
         recomputed_hash = recompute_record_hash(fetched)
-        matches = bool(onchain_hash) and onchain_hash.lower() == recomputed_hash.lower()
+        checks = evaluate_record_verification(fetched, decision, onchain_hash, recomputed_hash)
 
         embedded_deal_id = fetched.get("deal_id")
         id_matches = True
@@ -1132,15 +1133,6 @@ class FullDemoRunner:
                 id_matches = to_bytes32(str(embedded_deal_id)) == to_bytes32(resolved_b32)
             except ChainClientConfigError:
                 id_matches = False
-
-        policy_version_match = True
-        try:
-            if fetched.get("policy_version") and decision.get("policyVersion"):
-                policy_version_match = to_bytes32(str(fetched["policy_version"])) == to_bytes32(
-                    str(decision["policyVersion"])
-                )
-        except ChainClientConfigError:
-            policy_version_match = False
 
         rows = [
             ("bytes32 dealId", resolved_b32),
@@ -1153,18 +1145,20 @@ class FullDemoRunner:
             ("chain read source", chain_source),
             ("record source", source),
             ("recordHash (recomputed)", recomputed_hash),
-            ("hash match", "yes" if matches else "no"),
+            ("status consistent", "yes" if checks["status_consistent"] else "no"),
+            ("policy_version match", "yes" if checks["policy_version_match"] else "no"),
+            ("hash match", "yes" if checks["hash_match"] else "no"),
             ("embedded deal_id match", "yes" if id_matches else "no"),
-            ("policy_version match", "yes" if policy_version_match else "no"),
-            ("RESULT", "PASS" if matches else "FAIL"),
+            ("RESULT", "PASS" if checks["ok"] else "FAIL"),
         ]
         print(_kv_table(rows))
 
         if self.config.dry_run:
             print(
                 "\n[--dry-run] Verification PASS compares the real keccak256 of the pinned JSON "
-                "against the recordHash committed to the simulated DecisionLog state. No "
-                "on-chain transaction existed in dry-run; run without --dry-run to anchor on Sepolia."
+                "against the recordHash committed to the simulated DecisionLog state, and also "
+                "checks that on-chain status and policyVersion are consistent with the pinned JSON. "
+                "No on-chain transaction existed in dry-run; run without --dry-run to anchor on Sepolia."
             )
         else:
             dl_addr = decision.get("contractAddress") or chain_client.load_decision_log_address()
@@ -1176,18 +1170,31 @@ class FullDemoRunner:
             )
 
         self.verification = {
-            "ok": bool(matches),
+            "ok": bool(checks["ok"]),
             "record_hash": recomputed_hash,
             "source": source,
             "uri": chain_uri,
             "recorded_at": int(decision.get("recordedAt") or 0),
             "status_label": str(decision.get("status_label") or decision.get("status")),
             "chain_source": chain_source,
+            "status_consistent": bool(checks["status_consistent"]),
+            "policy_version_match": bool(checks["policy_version_match"]),
+            "hash_match": bool(checks["hash_match"]),
         }
-        if not matches:
+        if not checks["ok"]:
+            reasons = []
+            if not checks["status_consistent"]:
+                reasons.append(
+                    f"on-chain status {checks['onchain_status']!r} is not consistent with JSON policy_decision.status {checks['json_status']!r}"
+                )
+            if not checks["policy_version_match"]:
+                reasons.append("on-chain policyVersion does not match the JSON policy_version")
+            if not checks["hash_match"]:
+                reasons.append("on-chain recordHash does not match the hash recomputed from the pinned JSON")
+            if not reasons:
+                reasons.append("verification checks failed")
             raise RuntimeError(
-                "Verification FAILED: on-chain recordHash does not match the hash recomputed "
-                "from the pinned JSON. Refusing to fund an escrow on unverified evidence."
+                "Verification FAILED: " + "; ".join(reasons) + ". Refusing to fund an escrow on unverified evidence."
             )
 
     # -- Section 6 ------------------------------------------------------------
@@ -1687,7 +1694,7 @@ class FullDemoRunner:
         if self.config.dry_run:
             print(
                 "\nAll rows above are SIMULATED dry-run entries: hashes were generated locally "
-                "and no transaction was broadcast, so those Etherscan tx URLs do not resolve to "
+                "and no transaction was broadcast, so the Etherscan tx URLs above do not resolve to "
                 "real transactions on Sepolia. Live runs show real broadcast transaction hashes."
             )
         else:
@@ -1709,25 +1716,21 @@ class FullDemoRunner:
                 ("DealEscrow contract Etherscan", chain_client.explorer_address_url(str(de_addr)))
             )
         if contract_links:
-            print(_kv_table(contract_links))
+            for label, url in contract_links:
+                print(f"{label}: {url}")
 
         p = self.payouts
-        anchor_str = (
-            f"{anchor_to_release:.2f}s from decision anchor to milestone 1 release"
-            if anchor_to_release is not None
-            else "n/a"
-        )
         baseline_str = (
-            f"~{avg_cycle_days:.0f} days historical average deal cycle for partner {self.partner_id}"
+            f"~{avg_cycle_days:.0f} days (synthetic partners.csv avg_deal_cycle_days; sales win-cycle field, not an approval-cycle metric; for context only)"
             if avg_cycle_days is not None
-            else "multi-day manual deal-desk and payment cycles"
+            else "n/a (synthetic partners.csv avg_deal_cycle_days unavailable; sales win-cycle field, not an approval-cycle metric)"
         )
         verify_word = "PASS" if self.verification.get("ok") else "FAIL"
 
         outcome_rows = [
-            ("Cycle time (select -> milestone 1 release)", f"{total_seconds:.2f}s wall-clock ({anchor_str})"),
-            ("Cycle time (total demo run incl. summary prep)", f"{run_wall_seconds:.2f}s wall-clock"),
-            ("Cycle time baseline comparison", f"{baseline_str} -> programmatic policy + on-chain approval + escrow release"),
+            ("Demo wall-clock (scripted, pre-staged data)", f"{total_seconds:.2f}s. Not a measure of real approval or delivery speed."),
+            ("What is automated", "policy evaluation, hash anchoring, approval gating, escrow release, split accounting"),
+            ("Historical baseline (synthetic, for context only)", baseline_str),
             ("Audit evidence - verification result", f"{verify_word} ({self.verification.get('chain_source', '')})"),
             ("Audit evidence - record URI", self.uri),
             ("Audit evidence - pinned record source", str(self.verification.get("source", "n/a"))),
@@ -1744,10 +1747,14 @@ class FullDemoRunner:
 
         print("\nBusiness outcome narrative:")
         print(
-            f"- Cycle time: selecting, structuring, policy-checking, anchoring, verifying and "
+            f"- Demo wall-clock: selecting, structuring, policy-checking, anchoring, verifying and "
             f"releasing milestone 1 for deal {self.account_id}/{self.partner_id} completed in "
-            f"{total_seconds:.2f} seconds of demo wall-clock time ({anchor_str}), compared with "
-            f"{baseline_str}. Policy rules and milestone conditions replace manual back-and-forth."
+            f"{total_seconds:.2f} seconds of scripted demo wall-clock time on pre-staged data. "
+            "This is not a measure of real approval or delivery speed."
+        )
+        print(
+            f"- What is automated: policy evaluation, hash anchoring, approval gating, escrow release, "
+            f"and split accounting. Historical baseline (synthetic, for context only): {baseline_str}."
         )
         print(
             f"- Audit evidence: every material term and policy check is committed under canonical "

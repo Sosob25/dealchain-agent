@@ -56,7 +56,8 @@ def offline_isolated_env(tmp_path, monkeypatch):
 def _record() -> dict:
     return {
         "policy_version": "v-cache-1",
-        "deal": {"partner_id": "P001", "amount_usd": 1234.5, "note": "café"},
+        "policy_decision": {"status": "auto_approved"},
+        "deal": {"partner_id": "P001", "amount_usd": 1234.5, "note": "cafAc"},
         "timestamp": "2025-01-01T00:00:00+00:00",
     }
 
@@ -80,6 +81,7 @@ def _chain_decision(record: dict, uri: str) -> dict:
         "uri": uri,
         "status": 0,
         "status_label": "AutoApproved",
+        "policyVersion": Web3.to_hex(to_bytes32(str(record.get("policy_version", "v-cache-1")))),
         "recorder": "0x54c7e764549003fa1181bde620aede3aa0b367e9",
         "recordedAt": RECORDED_AT,
     }

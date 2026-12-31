@@ -67,12 +67,16 @@ def _result_row_value(out: str) -> str:
 
 
 def _on_chain_for(record: dict, uri: str, deal_id_hex: str | None = None) -> dict:
+    json_status = ((record or {}).get("policy_decision") or {}).get("status")
+    status_map = {"auto_approved": (0, "AutoApproved"), "needs_approval": (1, "PendingApproval"), "rejected": (3, "Rejected")}
+    st, st_label = status_map.get(str(json_status), (0, "AutoApproved"))
     return {
         "dealId": deal_id_hex or Web3.to_hex(to_bytes32("unused")),
         "recordHash": Web3.to_hex(keccak_decision_hash(record)),
         "uri": uri,
-        "status": 0,
-        "status_label": "AutoApproved",
+        "status": st,
+        "status_label": st_label,
+        "policyVersion": Web3.to_hex(to_bytes32(str(record.get("policy_version", "v-cache-1")))),
         "recorder": "0x54c7e764549003fa1181bde620aede3aa0b367e9",
         "recordedAt": RECORDED_AT,
     }
@@ -138,11 +142,35 @@ def test_sample_script_printed_fields_match_contract_calldata_and_verify(
     # Chain mock behaves like DecisionLog.getDecision (to_bytes32 conversion)
     def fake_get_decision(arg):
         if Web3.to_hex(to_bytes32(arg)) == deal_id_hex:
+            # Load the local cached record so the mock matches the real policy version/status.
+            from agent import storage as _storage
+            local = None
+            try:
+                candidates = list(_storage.local_store_dir().glob('*.json'))
+            except Exception:
+                candidates = []
+            for c in candidates:
+                try:
+                    import json as _json
+                    obj = _json.loads(c.read_text(encoding='utf-8'))
+                except Exception:
+                    continue
+                from agent.chain_client import keccak_decision_hash as _k
+                from web3 import Web3 as _W3
+                if _W3.to_hex(_k(obj)).lower() == str(printed_hash).lower():
+                    local = obj
+                    break
+            pv = local.get("policy_version") if isinstance(local, dict) else None
+            pv_hex = Web3.to_hex(to_bytes32(str(pv))) if pv else ("0x" + "00" * 32)
+            json_status = ((local or {}).get("policy_decision") or {}).get("status")
+            status_map = {"auto_approved": (0, "AutoApproved"), "needs_approval": (1, "PendingApproval"), "rejected": (3, "Rejected")}
+            st, st_label = status_map.get(str(json_status), (0, "AutoApproved"))
             return {
                 "recordHash": printed_hash,
                 "uri": printed_uri,
-                "status": 0,
-                "status_label": "AutoApproved",
+                "status": st,
+                "status_label": st_label,
+                "policyVersion": pv_hex,
                 "recorder": "0x54c7e764549003fa1181bde620aede3aa0b367e9",
                 "recordedAt": RECORDED_AT,
             }
@@ -187,13 +215,14 @@ def test_sample_script_prints_nothing_extra_on_failure(monkeypatch, capsys):
 def test_verify_string_and_bytes32_forms_print_which_form_used(monkeypatch, capsys):
     label = "my-original-deal-42"
     expected_b32_hex = Web3.to_hex(to_bytes32(label))
-    record = {"policy_version": "v1", "deal": {"amount": 100}}
+    record = {"policy_version": "v1", "policy_decision": {"status": "auto_approved"}, "deal": {"amount": 100}}
 
     decision = {
         "recordHash": Web3.to_hex(keccak_decision_hash(record)),
         "uri": f"ipfs://{'QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG'}",
         "status": 0,
         "status_label": "AutoApproved",
+        "policyVersion": Web3.to_hex(to_bytes32(record["policy_version"])),
         "recorder": "0x54c7e764549003fa1181bde620aede3aa0b367e9",
         "recordedAt": RECORDED_AT,
     }
@@ -243,8 +272,8 @@ def test_latest_picks_most_recent_file_by_mtime(tmp_path, monkeypatch, capsys):
     store_dir = tmp_path / "decisions"
     store_dir.mkdir()
 
-    rec_a = {"name": "record-alpha", "policy_version": "v1"}
-    rec_b = {"name": "record-beta", "policy_version": "v2"}
+    rec_a = {"name": "record-alpha", "policy_version": "v1", "policy_decision": {"status": "auto_approved"}}
+    rec_b = {"name": "record-beta", "policy_version": "v2", "policy_decision": {"status": "auto_approved"}}
     uri_a = storage.pin_json(rec_a)
     uri_b = storage.pin_json(rec_b)
     path_a = store_dir / f"{uri_a.removeprefix('ipfs://local/')}.json"
@@ -295,7 +324,7 @@ def test_latest_with_mocked_fetch_and_tamper(tmp_path, monkeypatch, capsys):
     uri_mid = storage.pin_json({"tag": "new", "policy_version": "v1"})
 
     # Give embedded string deal_id so lookup uses the original string form
-    rec_with_id = {"tag": "embedded", "policy_version": "v9", "deal_id": "embedded-deal-7"}
+    rec_with_id = {"tag": "embedded", "policy_version": "v9", "deal_id": "embedded-deal-7", "policy_decision": {"status": "needs_approval"}}
     uri_embedded = storage.pin_json(rec_with_id)
 
     # Explicit mtimes so ordering is deterministic regardless of FS resolution
@@ -315,6 +344,7 @@ def test_latest_with_mocked_fetch_and_tamper(tmp_path, monkeypatch, capsys):
         "uri": embedded_uri,
         "status": 1,
         "status_label": "PendingApproval",
+        "policyVersion": Web3.to_hex(to_bytes32(str(latest_json.get("policy_version", "v9")))),
         "recorder": "0x54c7e764549003fa1181bde620aede3aa0b367e9",
         "recordedAt": RECORDED_AT,
     }

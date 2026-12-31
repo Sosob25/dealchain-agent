@@ -154,7 +154,18 @@ def test_dry_run_story_order_context_and_outcomes(extra_args, monkeypatch, capsy
     assert "Every transaction from this run" in out
     assert "simulated (dry-run)" in out
     assert EXPLORER_TX in out
-    assert "Cycle time" in out and "Audit evidence" in out and "Partner payout certainty" in out
+    assert "Demo wall-clock (scripted, pre-staged data)" in out
+    assert "What is automated" in out
+    assert "Historical baseline (synthetic, for context only)" in out
+    assert "Not a measure of real approval or delivery speed." in out
+    assert "Audit evidence" in out and "Partner payout certainty" in out
+    # No speed-up comparison / ratio language; links must be plain URLs.
+    assert "speed-up" not in out.lower()
+    assert "faster than" not in out.lower()
+    assert "vs " not in out.lower().split("demo wall-clock")[0]  # no X days vs Y seconds framing
+    assert "days ->" not in out
+    assert "](http" not in out
+    assert "[https://" not in out
     assert "pull-payment" in out and "RevenueShare.withdraw()" in out
 
     if "--auto-only" in extra_args:

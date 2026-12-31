@@ -18,6 +18,7 @@ from agent.chain_client import (
 )
 from agent.storage import FetchError, fetch_json, pin_json
 from scripts import verify_decision as verify_script
+from agent.verification import allowed_chain_statuses_for_json_status
 
 DEAL_ID = "0x" + "42" * 32
 CONTRACT_ADDRESS = "0xB4F7c6E2e003F9A1760c411b9E1467D547A051b4"
@@ -70,13 +71,20 @@ def _record() -> dict:
 
 
 def _on_chain_decision(record: dict, uri: str = f"ipfs://{CID}") -> dict:
+    policy_version = record.get("policy_version", "0x" + "11" * 32)
+    try:
+        from agent.chain_client import to_bytes32
+
+        policy_version_hex = Web3.to_hex(to_bytes32(str(policy_version)))
+    except Exception:
+        policy_version_hex = "0x" + "11" * 32
     return {
         "dealId": DEAL_ID,
         "recordHash": Web3.to_hex(keccak_decision_hash(record)),
         "status": 1,
         "status_label": "PendingApproval",
         "requiredApprover": 2,
-        "policyVersion": "0x" + "11" * 32,
+        "policyVersion": policy_version_hex,
         "uri": uri,
         "recordedAt": RECORDED_AT,
         "recorder": RECORDER,
@@ -233,6 +241,62 @@ def test_verify_chain_config_error_fails_cleanly(monkeypatch, capsys):
     assert verify_script.main([DEAL_ID]) == 1
     out = capsys.readouterr().out
     assert "FAIL" in out and "SEPOLIA_RPC_URL is not set" in out
+
+
+def test_verify_fails_when_policy_version_mismatches(monkeypatch, capsys):
+    record = _record()
+    decision = _on_chain_decision(record)
+    decision["policyVersion"] = "0x" + "22" * 32
+    monkeypatch.setattr(chain_client, "get_decision", MagicMock(return_value=decision))
+    monkeypatch.setattr(storage, "fetch_json", MagicMock(return_value=record))
+
+    assert verify_script.main([DEAL_ID]) == 1
+    out = capsys.readouterr().out
+    assert "hash match" in out and "yes" in out
+    assert "policy_version match" in out and "no" in out
+    assert "status consistent" in out and "yes" in out
+    assert "RESULT" in out and "FAIL" in out and "PASS" not in out
+
+
+def test_verify_fails_when_status_is_inconsistent(monkeypatch, capsys):
+    record = _record()
+    record["policy_decision"]["status"] = "auto_approved"
+    decision = _on_chain_decision(record)
+    decision["status"] = 1
+    decision["status_label"] = "PendingApproval"
+    monkeypatch.setattr(chain_client, "get_decision", MagicMock(return_value=decision))
+    monkeypatch.setattr(storage, "fetch_json", MagicMock(return_value=record))
+
+    assert verify_script.main([DEAL_ID]) == 1
+    out = capsys.readouterr().out
+    assert "hash match" in out and "yes" in out
+    assert "status consistent" in out and "no" in out
+    assert "policy_version match" in out and "yes" in out
+    assert "RESULT" in out and "FAIL" in out and "PASS" not in out
+
+
+def test_verify_passes_for_legit_pending_to_approved(monkeypatch, capsys):
+    record = _record()  # needs_approval in JSON
+    decision = _on_chain_decision(record)
+    decision["status"] = 2
+    decision["status_label"] = "Approved"
+    monkeypatch.setattr(chain_client, "get_decision", MagicMock(return_value=decision))
+    monkeypatch.setattr(storage, "fetch_json", MagicMock(return_value=record))
+
+    assert verify_script.main([DEAL_ID]) == 0
+    out = capsys.readouterr().out
+    assert "status consistent" in out and "yes" in out
+    assert "policy_version match" in out and "yes" in out
+    assert "hash match" in out and "yes" in out
+    assert "RESULT" in out and "PASS" in out and "FAIL" not in out
+
+
+def test_status_mapping_function_documents_allowed_pairs():
+    # Mapping is defined once and fail-closed for unknown values.
+    assert allowed_chain_statuses_for_json_status("auto_approved") == {"AutoApproved"}
+    assert allowed_chain_statuses_for_json_status("needs_approval") == {"PendingApproval", "Approved"}
+    assert allowed_chain_statuses_for_json_status("rejected") == {"Rejected"}
+    assert allowed_chain_statuses_for_json_status("mystery") == set()
 
 
 # ---------------------------------------------------------------------------

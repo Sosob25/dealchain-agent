@@ -23,26 +23,32 @@ Live prerequisites (.env in project root):
       - RECORDER_ROLE on DecisionLog AND active signer in AgentRegistry (section 4)
       - DEAL_MANAGER_ROLE on DealEscrow (section 6 createDeal)
       - CONFIRMER_ROLE on DealEscrow (section 6 confirmMilestone / release)
-      - When policy status is needs_approval (the default top-scored pick), the
-        approver wallet needs APPROVER_ROLE on DecisionLog. Approver signer uses
-        APPROVER_PRIVATE_KEY if set, else AGENT_PRIVATE_KEY. The script preflights
-        this before sending recordDecision. Pass --auto-only to pick an
+      - When policy status is needs_approval (the default non-auto-only pick),
+        proposer and approver must be different addresses (no self-approval).
+        APPROVER_PRIVATE_KEY is REQUIRED (no AGENT_PRIVATE_KEY fallback). The
+        approver wallet must hold APPROVER_ROLE on DecisionLog (hasRole) and have
+        configured approver wallet rank >= required approver tier. Wallet rank is
+        read from APPROVER_ROLE_RANK env override or data/approver_ranks.json
+        (override path with APPROVER_RANKS_PATH), because DecisionLog has no
+        on-chain per-wallet rank mapping — its real on-chain rank check is the
+        uint8 approverRole argument of recordApproval. All approver preflights run
+        before recordDecision is broadcast. Pass --auto-only to pick an
         auto-approved deal that needs no recordApproval transaction.
     Admin role grants (run from chain/ with deployer SEPOLIA_PRIVATE_KEY set,
     where deployer holds DEFAULT_ADMIN_ROLE on the contracts):
       npx hardhat run scripts/grant-agent-role.ts --network sepolia
       npx hardhat run scripts/register-agent.ts --network sepolia
       npx hardhat run scripts/grant-escrow-roles.ts --network sepolia
+      APPROVER_ADDRESS=0x... npx hardhat run scripts/grant-approver-role.ts --network sepolia
     Notes:
       - grant-agent-role.ts and register-agent.ts target the hardcoded default
         agent 0x54c7e764549003fa1181bde620aede3aa0b367e9 (no CLI override).
       - grant-escrow-roles.ts accepts `-- --agent 0x...` (or AGENT_ADDRESS env)
         for a non-default agent wallet; default is the same address above.
-      - None of those scripts grants APPROVER_ROLE on DecisionLog. For
-        needs_approval deals, an APPROVER_ROLE holder (deployer admin via
-        DecisionLog.grantRole or Etherscan Write Contract) must grant
-        APPROVER_ROLE = 0x408a36151f841709116a4e8aca4e0202874f7f54687dcb863b1ea4672dc9d8cf
-        to the approver address (or re-run with --auto-only).
+      - grant-approver-role.ts (idempotent) requires APPROVER_ADDRESS, grants
+        APPROVER_ROLE on DecisionLog if missing, verifies hasRole, and sets that
+        wallet's approver rank to vp (3) in data/approver_ranks.json (git-ignored).
+        PowerShell: $env:APPROVER_ADDRESS="0x..."; npx hardhat run scripts/grant-approver-role.ts --network sepolia
 
 IPFS / local URI:
     Live mode uses storage.pin_json: Pinata (ipfs://<CID>) when PINATA_JWT is set,
@@ -85,6 +91,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from dotenv import load_dotenv
+from eth_account import Account
 from web3 import Web3
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -110,7 +117,7 @@ from agent.chain_client import (
 )
 from agent.data_access import load_accounts, load_partners, load_policy
 from agent.forecast import weighted_forecast
-from agent.policy import PolicyDecision, evaluate
+from agent.policy import APPROVER_RANK, PolicyDecision, evaluate
 from agent.scoring import REVENUE_BAND_VALUE_USD, score_account, score_all_partners
 from agent.storage import FetchError, PinningError
 from agent.structuring import propose_deal
@@ -129,6 +136,8 @@ from agent.models import DealIntent
 BPS_TOTAL = 10_000
 
 DEFAULT_CHECKPOINTS_DIR = ROOT / "data" / "checkpoints"
+DEFAULT_APPROVER_RANKS_PATH = ROOT / "data" / "approver_ranks.json"
+APPROVER_RANK_LABELS: dict[int, str] = {v: k for k, v in APPROVER_RANK.items()}
 
 # Ordered on-chain steps tracked in checkpoints (sections 4 and 6).
 CHECKPOINT_STEP_ORDER: tuple[str, ...] = (
@@ -207,6 +216,73 @@ def get_checkpoint_dir(override: Path | None = None) -> Path:
         return Path(override)
     env_dir = os.getenv("CHECKPOINTS_STORE_DIR", "").strip()
     return Path(env_dir) if env_dir else DEFAULT_CHECKPOINTS_DIR
+
+
+def get_approver_ranks_path() -> Path:
+    """Resolve off-chain approver wallet rank JSON path (APPROVER_RANKS_PATH override)."""
+    env_path = os.getenv("APPROVER_RANKS_PATH", "").strip()
+    return Path(env_path) if env_path else DEFAULT_APPROVER_RANKS_PATH
+
+
+def _parse_approver_rank_value(raw: Any) -> int | None:
+    """Parse an approver rank label or integer into 0..3, or None if invalid."""
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        return raw if 0 <= raw <= 3 else None
+    text = str(raw).strip().lower()
+    if not text:
+        return None
+    if text in APPROVER_RANK:
+        return int(APPROVER_RANK[text])
+    if text.lstrip("-").isdigit():
+        val = int(text)
+        return val if 0 <= val <= 3 else None
+    return None
+
+
+def lookup_approver_wallet_rank(address: str) -> tuple[int | None, str]:
+    """Resolve configured approver wallet rank (0..3) for ``address``.
+
+    Order: ``APPROVER_ROLE_RANK`` env/.env override, else ``ranks`` map in
+    ``APPROVER_RANKS_PATH`` (default ``data/approver_ranks.json`` written by
+    ``chain/scripts/grant-approver-role.ts``). Returns ``(rank_or_None, source)``.
+    """
+    load_dotenv(chain_client.DEFAULT_ENV_PATH, override=False)
+    env_raw = os.getenv("APPROVER_ROLE_RANK", "").strip()
+    if env_raw:
+        parsed_env = _parse_approver_rank_value(env_raw)
+        suffix = "" if parsed_env is not None else " (invalid value; expected none/compliance/regional_head/vp or 0..3)"
+        return parsed_env, f"APPROVER_ROLE_RANK={env_raw}{suffix}"
+
+    path = get_approver_ranks_path()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, str(path)
+
+    ranks: Any = data.get("ranks") if isinstance(data, Mapping) else None
+    if not isinstance(ranks, Mapping) and isinstance(data, Mapping):
+        ranks = data
+    if not isinstance(ranks, Mapping):
+        return None, str(path)
+
+    target = str(address).strip().lower()
+    for key, entry in ranks.items():
+        if str(key).strip().lower() != target:
+            continue
+        raw_rank: Any = entry
+        label_hint: Any = None
+        if isinstance(entry, Mapping):
+            raw_rank = entry.get("rank")
+            label_hint = entry.get("label")
+            if raw_rank is None:
+                raw_rank = label_hint
+        parsed = _parse_approver_rank_value(raw_rank)
+        if parsed is None and label_hint is not None:
+            parsed = _parse_approver_rank_value(label_hint)
+        return parsed, str(path)
+    return None, str(path)
 
 
 def normalize_deal_id_bytes32(deal_id: bytes | str) -> str:
@@ -571,6 +647,8 @@ class FullDemoRunner:
         self.decision_log_address: str | None = None
 
         self.payer_address: str = ""
+        self.proposer_address: str = ""
+        self.approver_wallet_address: str = ""
         self.checkpoint_step_txs: dict[str, str | None] = {}
         self._checkpoint_created_at: str | None = None
         self._ckpt_claimed_steps: set[str] = set()
@@ -708,6 +786,8 @@ class FullDemoRunner:
             "partner_address": self.partner_address or None,
             "company_address": self.company_address or None,
             "payer_address": self.payer_address or None,
+            "proposer_address": self.proposer_address or None,
+            "approver_address": self.approver_wallet_address or None,
             "account_id": self.account_id,
             "partner_id": self.partner_id,
             "region": self.region,
@@ -1072,6 +1152,18 @@ class FullDemoRunner:
         payer_raw = ckpt.get("payer_address") or self.config.payer_address or ""
         self.payer_address = (
             Web3.to_checksum_address(str(payer_raw)) if str(payer_raw).strip() else ""
+        )
+        proposer_raw = str(ckpt.get("proposer_address") or "").strip()
+        self.proposer_address = (
+            Web3.to_checksum_address(proposer_raw)
+            if proposer_raw and Web3.is_address(proposer_raw)
+            else ""
+        )
+        approver_wallet_raw = str(ckpt.get("approver_address") or "").strip()
+        self.approver_wallet_address = (
+            Web3.to_checksum_address(approver_wallet_raw)
+            if approver_wallet_raw and Web3.is_address(approver_wallet_raw)
+            else ""
         )
 
         self.uri = str(ckpt.get("uri") or "")
@@ -1598,6 +1690,10 @@ class FullDemoRunner:
                 "becomes true immediately and DealEscrow.createDeal is authorised without "
                 "any recordApproval transaction."
             )
+            print(
+                "Approver separation rule for needs_approval deals: proposer and approver "
+                "must be different addresses (no recordApproval occurs on this auto-approved run)."
+            )
         else:
             if self._is_resume():
                 approver_role = (
@@ -1649,11 +1745,26 @@ class FullDemoRunner:
                 "recordDecision, so section 6 can create and fund the escrow."
             )
             print(
-                "Approver signer for live mode: APPROVER_PRIVATE_KEY if set in .env/env, "
-                "otherwise AGENT_PRIVATE_KEY. That signer must hold APPROVER_ROLE on DecisionLog "
-                "(preflighted before any transaction is sent). Re-run with --auto-only to "
-                "choose an auto-approved deal if your signer has no APPROVER_ROLE."
+                "\nSegregation of duties rule: proposer and approver must be different "
+                "addresses. The proposer (recordDecision signer / agent wallet) and the "
+                "approver wallet that calls recordApproval must be two distinct addresses "
+                "(proposer address != approver address; self-approval is refused)."
             )
+            if self.config.dry_run:
+                print(
+                    "Dry-run mode: approval is simulated in memory with a distinct simulated "
+                    "approver address; no private key is read and no transaction is sent."
+                )
+            else:
+                print(
+                    "Live approver signer: APPROVER_PRIVATE_KEY (required for live needs_approval; "
+                    "no fallback to AGENT_PRIVATE_KEY). Preflight before sending any transaction "
+                    "checks proposer != approver address, on-chain hasRole(APPROVER_ROLE), and "
+                    "configured approver wallet rank >= required approver tier. Grant/setup with "
+                    "chain/scripts/grant-approver-role.ts (APPROVER_ADDRESS env; sets vp rank 3 in "
+                    "data/approver_ranks.json). Re-run with --auto-only to choose an auto-approved "
+                    "deal that needs no recordApproval."
+                )
 
     # -- Section 4 ------------------------------------------------------------
 
@@ -1763,6 +1874,11 @@ class FullDemoRunner:
                 "[--dry-run] Simulated DecisionLog status after recordApproval: Approved (2); "
                 "isApproved(dealId) = True (no private key was read or used)."
             )
+            print(
+                f"[dry-run] Proposer and approver addresses are distinct in this simulation: "
+                f"proposer = simulated agent recorder ({self.account_id}/{self.partner_id}), "
+                f"approver = {self.sim_decision['approver']}."
+            )
         else:
             print(
                 "[--dry-run] Simulated DecisionLog status after recordDecision: AutoApproved "
@@ -1774,10 +1890,12 @@ class FullDemoRunner:
     def _step4_live(self) -> None:
         resume = self._is_resume()
         needs_approval = self.policy_decision.status == "needs_approval"
+        load_dotenv(chain_client.DEFAULT_ENV_PATH, override=False)
         approver_key = os.getenv("APPROVER_PRIVATE_KEY", "").strip() or None
 
         decision_onchain = False
         approval_onchain = False
+        dec: Mapping[str, Any] | None = None
         if resume:
             read_client = DecisionLogClient(require_signer=False)
             dec = read_client.get_decision(self.deal_id_bytes)
@@ -1865,37 +1983,40 @@ class FullDemoRunner:
                 )
 
         approver_client: DecisionLogClient | None = None
+        approver_address = ""
+        approver_u8 = approver_to_uint8(self.approver_role)
         if need_record_approval:
+            if not approver_key:
+                raise ChainClientConfigError(
+                    "APPROVER_PRIVATE_KEY is required in env/.env to call recordApproval for a "
+                    f"live needs_approval deal (policy required approver "
+                    f"'{self.policy_decision.required_approver}', requiring APPROVER_ROLE on "
+                    "DecisionLog). There is no AGENT_PRIVATE_KEY fallback because proposer and "
+                    "approver must be different addresses (self-approval is refused). Set "
+                    "APPROVER_PRIVATE_KEY to the private key of a separate approver wallet "
+                    "that holds APPROVER_ROLE (grant from chain/ with APPROVER_ADDRESS set: "
+                    "npx hardhat run scripts/grant-approver-role.ts --network sepolia), or "
+                    "re-run with --auto-only to select an auto-approved deal. "
+                    "No transaction was sent."
+                )
             approver_client = DecisionLogClient(private_key=approver_key)
             if approver_client.account is None:
                 raise ChainClientConfigError(
-                    "An approver private key (APPROVER_PRIVATE_KEY or AGENT_PRIVATE_KEY) "
-                    "is required to record approval on Sepolia."
+                    "APPROVER_PRIVATE_KEY did not produce a signing account; refusing to send "
+                    "transactions. No transaction was sent."
                 )
             approver_address = approver_client.account.address
-            approver_ok = self._has_role_preflight(
-                approver_client, "APPROVER_ROLE", approver_address
+            proposer_address = self._resolve_proposer_address(
+                recorder_address if need_record_decision else "", dec
             )
-            if approver_ok is False:
-                raise ChainClientConfigError(
-                    f"Approver signer {approver_address} is missing APPROVER_ROLE on DecisionLog "
-                    f"({approver_client.decision_log_address}), which policy requires for "
-                    f"'{self.policy_decision.required_approver}' approval. Set APPROVER_PRIVATE_KEY "
-                    "to an APPROVER_ROLE holder, have the deployer admin call "
-                    "DecisionLog.grantRole("
-                    "0x408a36151f841709116a4e8aca4e0202874f7f54687dcb863b1ea4672dc9d8cf, "
-                    f"{approver_address}) on {approver_client.decision_log_address} (via "
-                    f"{chain_client.explorer_address_url(str(approver_client.decision_log_address))}#writeContract), "
-                    "or re-run with --auto-only to select an auto-approved "
-                    "deal. No decision transaction was sent."
-                )
-            approver_u8 = approver_to_uint8(self.approver_role)
-            required_u8 = approver_to_uint8(self.policy_decision.required_approver)
-            if approver_u8 < required_u8:
-                raise ChainClientConfigError(
-                    f"Approver role '{self.approver_role}' ({approver_u8}) is below "
-                    f"requiredApprover ({required_u8})."
-                )
+            approver_u8 = self._preflight_approver_live(
+                approver_client,
+                approver_address=approver_address,
+                proposer_address=proposer_address,
+                dec=dec,
+            )
+            self.proposer_address = proposer_address
+            self.approver_wallet_address = approver_address
 
         if recorder_client is not None:
             if not self.record:
@@ -1926,17 +2047,181 @@ class FullDemoRunner:
         if approver_client is not None:
             print(
                 f"\nPolicy status is needs_approval: resolving on-chain via recordApproval "
-                f"(approver='{self.approver_label}', approver_role='{self.approver_role}')..."
+                f"(approver label='{self.approver_label}', on-chain approver address={approver_address}, "
+                f"approver_role='{self.approver_role}' ({approver_u8}), signer=APPROVER_PRIVATE_KEY wallet)..."
             )
             app_hash = approver_client.record_approval(
                 self.deal_id_bytes,
                 approver=self.approver_label,
-                approver_role=self.approver_role,
+                approver_address=approver_address,
+                approver_role=approver_u8,
                 approved=True,
                 approval=self.approval_info,
             )
             self._track(4, "DecisionLog.recordApproval", app_hash, simulated=False)
             self._record_checkpoint_step("recordApproval", app_hash)
+
+    def _resolve_proposer_address(
+        self,
+        current_recorder_address: str,
+        dec: Mapping[str, Any] | None,
+    ) -> str:
+        """Resolve proposer (recordDecision signer) address for separation check."""
+        if current_recorder_address:
+            return Web3.to_checksum_address(current_recorder_address)
+        if dec:
+            rec = dec.get("recorder")
+            if isinstance(rec, str) and Web3.is_address(rec) and int(rec, 16) != 0:
+                return Web3.to_checksum_address(rec)
+        if (
+            self.proposer_address
+            and Web3.is_address(self.proposer_address)
+            and int(self.proposer_address, 16) != 0
+        ):
+            return Web3.to_checksum_address(self.proposer_address)
+        agent_pk = os.getenv("AGENT_PRIVATE_KEY", "").strip()
+        if agent_pk:
+            try:
+                return Account.from_key(agent_pk).address
+            except Exception:
+                pass
+        return ""
+
+    def _preflight_approver_live(
+        self,
+        approver_client: DecisionLogClient,
+        *,
+        approver_address: str,
+        proposer_address: str,
+        dec: Mapping[str, Any] | None,
+    ) -> int:
+        """Fail-closed live approver preflight before any new transaction is broadcast.
+
+        Checks, in order:
+          1. Proposer and approver addresses are known and different (no self-approval).
+          2. Approver wallet holds on-chain APPROVER_ROLE (hasRole must return True).
+          3. Approver wallet's configured rank (APPROVER_ROLE_RANK override or
+             approver_ranks.json from grant-approver-role.ts) >= required approver
+             rank, and recordApproval approverRole lies within required..wallet_rank.
+
+        Returns the uint8 approverRole to pass to recordApproval.
+        """
+        approver_address = Web3.to_checksum_address(approver_address)
+        required_u8 = approver_to_uint8(self.policy_decision.required_approver)
+        onchain_required_u8: int | None = None
+        if dec is not None and dec.get("requiredApprover") is not None:
+            try:
+                onchain_required_u8 = int(dec.get("requiredApprover"))
+            except (TypeError, ValueError):
+                onchain_required_u8 = None
+            if onchain_required_u8 is not None:
+                required_u8 = max(required_u8, onchain_required_u8)
+        required_label = APPROVER_RANK_LABELS.get(required_u8, str(required_u8))
+
+        if not proposer_address:
+            raise ChainClientConfigError(
+                "Cannot verify segregation of duties because the proposer (recordDecision "
+                "signer) address could not be determined. Proposer and approver must be "
+                "different addresses; refusing to send recordApproval. Set AGENT_PRIVATE_KEY "
+                "to the proposer wallet or resume from a checkpoint recording proposer_address. "
+                "No transaction was sent."
+            )
+        proposer_address = Web3.to_checksum_address(proposer_address)
+        if proposer_address.lower() == approver_address.lower():
+            raise ChainClientConfigError(
+                "Proposer and approver must be different addresses (segregation of duties, "
+                f"no self-approval): proposer address {proposer_address} == approver address "
+                f"{approver_address}. APPROVER_PRIVATE_KEY must belong to a different wallet "
+                "from the proposer (AGENT_PRIVATE_KEY / recordDecision signer). Use a separate "
+                "approver key (grant via APPROVER_ADDRESS + grant-approver-role.ts) or re-run "
+                "with --auto-only. No transaction was sent."
+            )
+
+        approver_ok = self._has_role_preflight(
+            approver_client, "APPROVER_ROLE", approver_address
+        )
+        if approver_ok is not True:
+            if approver_ok is False:
+                reason = (
+                    "is missing APPROVER_ROLE on DecisionLog "
+                    f"({approver_client.decision_log_address})"
+                )
+            else:
+                reason = (
+                    "could not be confirmed to hold APPROVER_ROLE on DecisionLog "
+                    f"({approver_client.decision_log_address}) because the on-chain hasRole "
+                    "read failed"
+                )
+            raise ChainClientConfigError(
+                f"Approver wallet {approver_address} {reason}. Grant APPROVER_ROLE idempotently "
+                "from chain/ using scripts/grant-approver-role.ts with APPROVER_ADDRESS set "
+                f"(bash: APPROVER_ADDRESS={approver_address} npx hardhat run "
+                "scripts/grant-approver-role.ts --network sepolia; PowerShell: "
+                f"$env:APPROVER_ADDRESS='{approver_address}'; npx hardhat run "
+                "scripts/grant-approver-role.ts --network sepolia), or have DEFAULT_ADMIN_ROLE "
+                "call DecisionLog.grantRole("
+                "0x408a36151f841709116a4e8aca4e0202874f7f54687dcb863b1ea4672dc9d8cf, "
+                f"{approver_address}) at {chain_client.explorer_address_url(str(approver_client.decision_log_address))}#writeContract, "
+                "or re-run with --auto-only to select an auto-approved deal. "
+                "No transaction was sent."
+            )
+
+        wallet_rank, rank_source = lookup_approver_wallet_rank(approver_address)
+        if wallet_rank is None:
+            raise ChainClientConfigError(
+                f"Approver wallet {approver_address} holds APPROVER_ROLE but has no valid configured "
+                f"approver rank (rank config checked: {rank_source}; APPROVER_ROLE_RANK not set or "
+                "invalid). DecisionLog has no on-chain per-wallet rank mapping, so wallet rank is "
+                f"configured off-chain and must be >= required approver '{required_label}' "
+                f"({required_u8}). Run chain/scripts/grant-approver-role.ts with APPROVER_ADDRESS "
+                "to set vp (3) in data/approver_ranks.json, or set APPROVER_ROLE_RANK to "
+                "none/compliance/regional_head/vp (0..3). No transaction was sent."
+            )
+        wallet_label = APPROVER_RANK_LABELS.get(wallet_rank, str(wallet_rank))
+        if wallet_rank < required_u8:
+            extra_onchain = (
+                f" (on-chain decision.requiredApprover={onchain_required_u8})"
+                if onchain_required_u8 is not None
+                else f" (policy requiredApprover '{self.policy_decision.required_approver}')"
+            )
+            raise ChainClientConfigError(
+                f"Approver wallet rank {wallet_label} ({wallet_rank}) for {approver_address} "
+                f"[{rank_source}] is below required approver '{required_label}' ({required_u8})"
+                f"{extra_onchain}. Raise the wallet's configured rank (run grant-approver-role.ts "
+                "with APPROVER_ADDRESS to set vp (3), or set APPROVER_ROLE_RANK accordingly) so "
+                f"wallet rank >= {required_u8}, or re-run with --auto-only. "
+                "No transaction was sent."
+            )
+
+        approver_u8 = approver_to_uint8(self.approver_role)
+        if approver_u8 < required_u8 or approver_u8 > wallet_rank:
+            raise ChainClientConfigError(
+                f"recordApproval approverRole '{self.approver_role}' ({approver_u8}) is outside the "
+                f"allowed band for approver wallet {approver_address}: required approver "
+                f"{required_u8} <= approverRole <= configured wallet rank {wallet_rank} ({wallet_label}). "
+                "Adjust --approver-role or the wallet rank config (APPROVER_ROLE_RANK / "
+                "data/approver_ranks.json via grant-approver-role.ts). No transaction was sent."
+            )
+
+        print("\nApprover preflight (before any new transaction is broadcast):")
+        print(
+            "  Rule: proposer and approver must be different addresses -> "
+            f"proposer {proposer_address} != approver {approver_address} (OK)"
+        )
+        print(
+            f"  On-chain APPROVER_ROLE: hasRole(APPROVER_ROLE, {approver_address}) = True "
+            f"on DecisionLog {approver_client.decision_log_address}"
+        )
+        print(
+            f"  Approver wallet rank: {wallet_label} ({wallet_rank}) >= required approver "
+            f"'{required_label}' ({required_u8}) [rank source: {rank_source}]"
+        )
+        print(
+            f"  recordApproval call: approver address = {approver_address}, approverRole = "
+            f"{self.approver_role} ({approver_u8}), signed by APPROVER_PRIVATE_KEY wallet "
+            "(private key never printed)."
+        )
+        return approver_u8
 
     @staticmethod
     def _has_role_preflight(
@@ -2893,7 +3178,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--approver-role",
         default=None,
         choices=["compliance", "regional_head", "vp"],
-        help="Approver role passed to recordApproval when policy is needs_approval (default: policy required_approver).",
+        help=(
+            "Approver role passed as uint8 approverRole to recordApproval when policy is "
+            "needs_approval (default: policy required_approver). In live mode must be >= "
+            "required approver and <= configured approver wallet rank (APPROVER_ROLE_RANK or "
+            "approver_ranks.json from grant-approver-role.ts)."
+        ),
     )
     parser.add_argument(
         "--approver-label",

@@ -16,6 +16,7 @@ from web3 import Web3
 from web3.providers import HTTPProvider
 
 from agent import chain_client, storage
+from agent.policy import PolicyDecision
 from scripts import run_full_demo as rfd
 from scripts import verify_decision
 from tests.escrow_fakes import FakeEscrowProvider
@@ -31,6 +32,7 @@ DEPLOYER_ADDR = Account.from_key(DEPLOYER_PK).address
 
 REPO_DECISIONS_DIR = chain_client.ROOT / "data" / "decisions"
 REPO_CHECKPOINTS_DIR = chain_client.ROOT / "data" / "checkpoints"
+REPO_APPROVER_RANKS_FILE = chain_client.ROOT / "data" / "approver_ranks.json"
 EXPLORER_TX = "https://sepolia.etherscan.io/tx/"
 
 
@@ -47,6 +49,11 @@ def isolated_env(tmp_path, monkeypatch):
         if REPO_CHECKPOINTS_DIR.is_dir()
         else {}
     )
+    repo_ranks_before = (
+        REPO_APPROVER_RANKS_FILE.read_bytes()
+        if REPO_APPROVER_RANKS_FILE.is_file()
+        else None
+    )
 
     env_file = tmp_path / ".env"
     env_file.write_text("", encoding="utf-8")
@@ -58,6 +65,8 @@ def isolated_env(tmp_path, monkeypatch):
     monkeypatch.setenv("DECISIONS_STORE_DIR", str(store_dir))
     ckpt_dir = tmp_path / "checkpoints"
     monkeypatch.setenv("CHECKPOINTS_STORE_DIR", str(ckpt_dir))
+    ranks_file = tmp_path / "approver_ranks.json"
+    monkeypatch.setenv("APPROVER_RANKS_PATH", str(ranks_file))
 
     for var in (
         "AGENT_PRIVATE_KEY",
@@ -69,6 +78,9 @@ def isolated_env(tmp_path, monkeypatch):
         "SEPOLIA_RPC_URL",
         "CHAIN_ENABLED",
         "COMPANY_TREASURY_ADDRESS",
+        "APPROVER_ROLE_RANK",
+        "APPROVER_ADDRESS",
+        "APPROVER_GRANT_RANK",
     ):
         monkeypatch.delenv(var, raising=False)
 
@@ -90,6 +102,7 @@ def isolated_env(tmp_path, monkeypatch):
         "tmp_path": tmp_path,
         "store_dir": store_dir,
         "checkpoints_dir": ckpt_dir,
+        "ranks_file": ranks_file,
     }
 
     repo_files_after = (
@@ -104,6 +117,12 @@ def isolated_env(tmp_path, monkeypatch):
         else {}
     )
     assert repo_ckpts_after == repo_ckpts_before, "repo data/checkpoints was modified"
+    repo_ranks_after = (
+        REPO_APPROVER_RANKS_FILE.read_bytes()
+        if REPO_APPROVER_RANKS_FILE.is_file()
+        else None
+    )
+    assert repo_ranks_after == repo_ranks_before, "repo data/approver_ranks.json was modified"
 
 
 def _assert_secrets_absent(text: str, secrets: list[str]) -> None:
@@ -411,9 +430,40 @@ def _grant_base_agent_roles(state) -> None:
     state.grant_role("DealEscrow", "CONFIRMER_ROLE", AGENT_ADDR)
 
 
-@pytest.mark.parametrize("mode", ["auto_only", "needs_approval_agent_approver", "needs_approval_separate_approver"])
+def _write_approver_rank_entry(
+    isolated_env, address: str, rank: int | str, *, key_case: str = "checksum"
+) -> None:
+    labels = {0: "none", 1: "compliance", 2: "regional_head", 3: "vp"}
+    parsed = rank if isinstance(rank, int) else int(rfd.approver_to_uint8(str(rank)))
+    path: Path = isolated_env["ranks_file"]
+    data: dict = {"version": 1, "ranks": {}}
+    if path.is_file():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.setdefault("ranks", {})
+    if key_case == "lower":
+        key = address.lower()
+    elif key_case == "upper":
+        key = "0x" + address[2:].upper()
+    else:
+        key = Web3.to_checksum_address(address)
+    data["ranks"][key] = {
+        "rank": int(parsed),
+        "label": labels[int(parsed)],
+        "updated_at": "2026-12-31T00:00:00Z",
+    }
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "auto_only",
+        "needs_approval_separate_approver",
+        "needs_approval_env_rank_override",
+    ],
+)
 def test_simulated_live_end_to_end_and_verify_cli(
-    mode, fake_chain_env, monkeypatch, capsys, caplog
+    mode, fake_chain_env, isolated_env, monkeypatch, capsys, caplog
 ):
     state = fake_chain_env["state"]
     _grant_base_agent_roles(state)
@@ -422,13 +472,19 @@ def test_simulated_live_end_to_end_and_verify_cli(
     if mode == "auto_only":
         args = ["--auto-only"]
         approver_signer = AGENT_ADDR
-    elif mode == "needs_approval_agent_approver":
-        state.grant_role("DecisionLog", "APPROVER_ROLE", AGENT_ADDR)
-        approver_signer = AGENT_ADDR
+    elif mode == "needs_approval_separate_approver":
+        # Approver role is held ONLY by APPROVER_ADDR (not AGENT_ADDR), so this
+        # proves recordApproval is signed with APPROVER_PRIVATE_KEY.
+        state.grant_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
+        assert APPROVER_ADDR != AGENT_ADDR
+        _write_approver_rank_entry(isolated_env, APPROVER_ADDR, 3, key_case="upper")
+        monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
+        approver_signer = APPROVER_ADDR
     else:
         state.grant_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
-        approver_signer = APPROVER_ADDR
         monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
+        monkeypatch.setenv("APPROVER_ROLE_RANK", "vp")
+        approver_signer = APPROVER_ADDR
 
     with caplog.at_level(logging.DEBUG):
         rc = rfd.main(args)
@@ -461,8 +517,12 @@ def test_simulated_live_end_to_end_and_verify_cli(
     if "recordApproval" in fns:
         app_tx = next(t for t in sent if t["function"] == "recordApproval")
         assert app_tx["from"] == approver_signer
-        if approver_signer != AGENT_ADDR:
-            assert app_tx["from"] != rec_tx["from"]
+        assert app_tx["from"] != rec_tx["from"]
+        assert dec["approver"].lower() == APPROVER_ADDR.lower()
+        assert int(dec["approverRole"]) == 3
+
+    # Script states the distinct proposer/approver rule in its output.
+    assert "proposer and approver must be different addresses" in out.lower()
 
     # Step 5 verified from real chain read via chain_client.get_decision.
     assert "live Sepolia RPC via chain_client.get_decision" in out
@@ -512,21 +572,228 @@ def test_simulated_live_end_to_end_and_verify_cli(
     assert "| RESULT" in tamper_out and "| FAIL" in tamper_out
 
 
-def test_simulated_live_missing_approver_role_sends_zero_txs(fake_chain_env, monkeypatch, capsys):
+@pytest.mark.parametrize("case", ["approver_key_unset", "approver_key_set_missing_role"])
+def test_simulated_live_missing_approver_role_sends_zero_txs(
+    case, fake_chain_env, isolated_env, monkeypatch, capsys
+):
     state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
     _grant_base_agent_roles(state)
-    # Agent does NOT hold APPROVER_ROLE, and default policy pick is needs_approval.
-    monkeypatch.delenv("APPROVER_PRIVATE_KEY", raising=False)
+    # Neither agent nor approver holds APPROVER_ROLE; default policy pick is needs_approval.
+    if case == "approver_key_unset":
+        monkeypatch.delenv("APPROVER_PRIVATE_KEY", raising=False)
+    else:
+        monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
+        _write_approver_rank_entry(isolated_env, APPROVER_ADDR, 3)
 
     rc = rfd.main([])
     assert rc == 1
-    assert fake_chain_env["provider"].sent_txs == []  # preflight blocked before recordDecision
+    assert provider.sent_txs == []  # preflight blocked before recordDecision
     assert state.decisions == {}
 
     captured = capsys.readouterr()
     assert "APPROVER_ROLE" in captured.err
+    assert "grant-approver-role.ts" in captured.err
     assert "--auto-only" in captured.err
-    assert AGENT_PK not in captured.err and AGENT_PK[2:] not in captured.err
+    if case == "approver_key_unset":
+        assert "APPROVER_PRIVATE_KEY" in captured.err
+    else:
+        assert APPROVER_ADDR in captured.err
+    assert "proposer and approver must be different addresses" in captured.out.lower()
+    _assert_secrets_absent(captured.out + captured.err, [AGENT_PK, APPROVER_PK])
+
+
+def test_approver_preflight_same_key_as_proposer_refused_zero_txs(
+    fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    """Even when AGENT wallet holds APPROVER_ROLE and rank 3, same-key self-approval fails."""
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    _grant_base_agent_roles(state)
+    state.grant_role("DecisionLog", "APPROVER_ROLE", AGENT_ADDR)
+    _write_approver_rank_entry(isolated_env, AGENT_ADDR, 3)
+    monkeypatch.setenv("APPROVER_PRIVATE_KEY", AGENT_PK)
+
+    rc = rfd.main([])
+    assert rc == 1
+    assert provider.sent_txs == []
+    assert state.decisions == {}
+
+    captured = capsys.readouterr()
+    assert "Proposer and approver must be different addresses" in captured.err
+    assert "no self-approval" in captured.err
+    assert AGENT_ADDR in captured.err
+    assert "proposer and approver must be different addresses" in captured.out.lower()
+    _assert_secrets_absent(captured.out + captured.err, [AGENT_PK, APPROVER_PK])
+
+
+def test_approver_preflight_missing_key_refused_even_if_agent_has_role(
+    fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    """AGENT_PRIVATE_KEY never silently falls back for live needs_approval."""
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    _grant_base_agent_roles(state)
+    state.grant_role("DecisionLog", "APPROVER_ROLE", AGENT_ADDR)
+    _write_approver_rank_entry(isolated_env, AGENT_ADDR, 3)
+    monkeypatch.delenv("APPROVER_PRIVATE_KEY", raising=False)
+
+    rc = rfd.main([])
+    assert rc == 1
+    assert provider.sent_txs == []
+    captured = capsys.readouterr()
+    assert "APPROVER_PRIVATE_KEY is required" in captured.err
+    assert "APPROVER_ROLE" in captured.err and "--auto-only" in captured.err
+    assert "must be different addresses" in captured.err
+    _assert_secrets_absent(captured.out + captured.err, [AGENT_PK])
+
+
+def test_approver_preflight_refuses_when_has_role_read_unavailable(
+    fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    """If on-chain hasRole cannot be confirmed (None from RPC read), refuse closed."""
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    _grant_base_agent_roles(state)
+    state.grant_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
+    _write_approver_rank_entry(isolated_env, APPROVER_ADDR, 3)
+    monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
+
+    original = rfd.FullDemoRunner._has_role_preflight
+
+    def fake_has_role(client, role_name, account):
+        if role_name == "APPROVER_ROLE":
+            return None  # simulated RPC read failure
+        return original(client, role_name, account)
+
+    monkeypatch.setattr(rfd.FullDemoRunner, "_has_role_preflight", staticmethod(fake_has_role))
+
+    rc = rfd.main([])
+    assert rc == 1
+    assert provider.sent_txs == []
+    captured = capsys.readouterr()
+    assert "APPROVER_ROLE" in captured.err and "hasRole" in captured.err
+    assert "No transaction was sent" in captured.err
+    _assert_secrets_absent(captured.out + captured.err, [AGENT_PK, APPROVER_PK])
+
+
+@pytest.mark.parametrize(
+    ("source_kind", "rank_value", "expected_snippet"),
+    [
+        ("json_absent", None, "no valid configured approver rank"),
+        ("json", 1, "below required approver"),
+        ("json", 2, "below required approver"),
+        ("env", "compliance", "below required approver"),
+        ("env", "regional_head", "below required approver"),
+        ("env", "0", "below required approver"),
+        ("env", "bogus", "no valid configured approver rank"),
+        ("env", "9", "no valid configured approver rank"),
+    ],
+)
+def test_approver_preflight_rank_missing_invalid_or_too_low_refused_zero_txs(
+    source_kind, rank_value, expected_snippet, fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    _grant_base_agent_roles(state)
+    # Approver wallet DOES hold APPROVER_ROLE and IS a different address from proposer:
+    # only the wallet rank gate fails.
+    state.grant_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
+    monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
+
+    if source_kind == "json":
+        _write_approver_rank_entry(isolated_env, APPROVER_ADDR, rank_value)
+    elif source_kind == "env":
+        monkeypatch.setenv("APPROVER_ROLE_RANK", str(rank_value))
+
+    rc = rfd.main([])
+    assert rc == 1
+    assert provider.sent_txs == []  # refused before recordDecision
+    assert state.decisions == {}
+
+    captured = capsys.readouterr()
+    assert expected_snippet in captured.err
+    assert "No transaction was sent" in captured.err
+    assert APPROVER_ADDR in captured.err
+    assert "proposer and approver must be different addresses" in captured.out.lower()
+    _assert_secrets_absent(captured.out + captured.err, [AGENT_PK, APPROVER_PK])
+
+
+def test_approver_preflight_unit_band_and_case_insensitive_and_onchain_required(
+    monkeypatch, capsys
+):
+    """Direct unit tests of _preflight_approver_live edge cases (mocked client)."""
+    monkeypatch.setenv("APPROVER_ROLE_RANK", "2")
+    runner = rfd.FullDemoRunner(rfd.DemoConfig(dry_run=False))
+    runner.policy_decision = PolicyDecision(
+        status="needs_approval",
+        required_approver="regional_head",
+        violations=[],
+        checks=[],
+        policy_version="v1",
+    )
+    runner.approver_role = "regional_head"
+    approver_client = MagicMock()
+    approver_client.decision_log_address = "0x" + "a3" * 20
+    monkeypatch.setattr(
+        rfd.FullDemoRunner, "_has_role_preflight", staticmethod(lambda *a: True)
+    )
+
+    proposer = AGENT_ADDR
+    approver = APPROVER_ADDR
+
+    # Exact boundary: wallet rank 2 >= required 2, approverRole 2 within band -> passes.
+    u8 = runner._preflight_approver_live(
+        approver_client,
+        approver_address=approver,
+        proposer_address=proposer,
+        dec=None,
+    )
+    assert u8 == 2
+    assert "proposer and approver must be different addresses" in capsys.readouterr().out.lower()
+
+    # Same address written in different hex letter casing -> refused.
+    mixed_proposer = "0x" + approver[2:].lower().swapcase()
+    assert mixed_proposer.lower() == approver.lower()
+    with pytest.raises(chain_client.ChainClientConfigError, match="must be different addresses"):
+        runner._preflight_approver_live(
+            approver_client,
+            approver_address=approver,
+            proposer_address=mixed_proposer,
+            dec=None,
+        )
+
+    # approverRole above configured wallet rank -> refused even though >= required.
+    runner.approver_role = "vp"
+    with pytest.raises(chain_client.ChainClientConfigError, match="outside the allowed band"):
+        runner._preflight_approver_live(
+            approver_client,
+            approver_address=approver,
+            proposer_address=proposer,
+            dec=None,
+        )
+
+    # On-chain decision.requiredApprover (3) exceeds policy required (2) -> wallet rank 2 insufficient.
+    runner.approver_role = "regional_head"
+    with pytest.raises(chain_client.ChainClientConfigError, match="below required approver") as exc_info:
+        runner._preflight_approver_live(
+            approver_client,
+            approver_address=approver,
+            proposer_address=proposer,
+            dec={"requiredApprover": 3},
+        )
+    assert "on-chain decision.requiredApprover=3" in str(exc_info.value)
+
+    # Unknown proposer address -> fail closed.
+    monkeypatch.delenv("AGENT_PRIVATE_KEY", raising=False)
+    runner.proposer_address = ""
+    with pytest.raises(chain_client.ChainClientConfigError, match="proposer"):
+        runner._preflight_approver_live(
+            approver_client,
+            approver_address=approver,
+            proposer_address="",
+            dec=None,
+        )
 
 
 def test_simulated_live_missing_escrow_role_stops_before_escrow_txs_and_lists_prior_txs(
@@ -614,7 +881,9 @@ def test_resume_after_failure_at_fund(
     ckpt_dir = isolated_env["checkpoints_dir"]
     _grant_base_agent_roles(state)
     if not auto_only:
-        state.grant_role("DecisionLog", "APPROVER_ROLE", AGENT_ADDR)
+        state.grant_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
+        _write_approver_rank_entry(isolated_env, APPROVER_ADDR, 3)
+        monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
 
     flag = _inject_single_failure(
         monkeypatch,
@@ -639,6 +908,9 @@ def test_resume_after_failure_at_fund(
     deal_id_hex = Web3.to_hex(deal_id_bytes)
     assert state.deals[deal_id_bytes]["funded"] is False
     assert state.deals[deal_id_bytes]["releasedCount"] == 0
+    if not auto_only:
+        app_tx = next(t for t in provider.sent_txs if t["function"] == "recordApproval")
+        assert app_tx["from"] == APPROVER_ADDR
 
     # Checkpoint written after each completed on-chain step (and NOT after failed fund).
     ckpt = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
@@ -664,7 +936,9 @@ def test_resume_after_failure_at_fund(
         assert item["tx_hash"] == sent_hashes_by_label[item["step"]]
 
     # Resume with either the deal_id string label or the 0x bytes32 dealId.
+    # recordApproval is already on-chain here, so resume must not require APPROVER_PRIVATE_KEY.
     flag["fail"] = False
+    monkeypatch.delenv("APPROVER_PRIVATE_KEY", raising=False)
     tx_count_before = len(provider.sent_txs)
     resume_arg = ckpt["deal_id"] if resume_by_label else deal_id_hex
     rc2 = rfd.main(["--resume", resume_arg])
@@ -723,7 +997,9 @@ def test_resume_after_failure_between_record_decision_and_record_approval(
     provider = fake_chain_env["provider"]
     ckpt_dir = isolated_env["checkpoints_dir"]
     _grant_base_agent_roles(state)
-    state.grant_role("DecisionLog", "APPROVER_ROLE", AGENT_ADDR)
+    state.grant_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
+    _write_approver_rank_entry(isolated_env, APPROVER_ADDR, 3)
+    monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
 
     flag = _inject_single_failure(
         monkeypatch,
@@ -742,13 +1018,15 @@ def test_resume_after_failure_between_record_decision_and_record_approval(
 
     ckpt = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
     assert list(_get_checkpoint_step_txs(ckpt).keys()) == ["recordDecision"]
+    assert ckpt["proposer_address"].lower() == AGENT_ADDR.lower()
 
     flag["fail"] = False
     tx_count_before = len(provider.sent_txs)
     rc2 = rfd.main(["--resume", ckpt["deal_id"]])
     captured2 = capsys.readouterr()
     assert rc2 == 0, f"resume failed: {captured2.err}"
-    new_fns = [t["function"] for t in provider.sent_txs[tx_count_before:]]
+    new_txs = provider.sent_txs[tx_count_before:]
+    new_fns = [t["function"] for t in new_txs]
     assert new_fns == [
         "recordApproval",
         "mint",
@@ -757,10 +1035,91 @@ def test_resume_after_failure_between_record_decision_and_record_approval(
         "fund",
         "confirmMilestone",
     ]
+    assert new_txs[0]["from"] == APPROVER_ADDR != AGENT_ADDR
+    assert dec["approver"].lower() == APPROVER_ADDR.lower()
+    assert "proposer and approver must be different addresses" in captured2.out.lower()
+    _assert_secrets_absent(captured2.out + captured2.err, [AGENT_PK, APPROVER_PK])
     assert state.decisions[deal_id_bytes]["status"] == 2  # Approved
     assert state.deals[deal_id_bytes]["releasedCount"] == 1
     assert "| PASS" in captured2.out
     assert "OK (partner + company == milestone release)" in captured2.out
+
+
+def test_resume_approver_preflight_blocks_bad_approver_zero_new_txs_then_recovers(
+    fake_chain_env, isolated_env, monkeypatch, capsys
+):
+    """Resume preflights remaining recordApproval (role, rank, proposer != approver) before any tx."""
+    state = fake_chain_env["state"]
+    provider = fake_chain_env["provider"]
+    ckpt_dir = isolated_env["checkpoints_dir"]
+    _grant_base_agent_roles(state)
+    state.grant_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
+    _write_approver_rank_entry(isolated_env, APPROVER_ADDR, 3)
+    monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
+
+    flag = _inject_single_failure(
+        monkeypatch,
+        chain_client.DecisionLogClient,
+        "record_approval",
+        "injected failure before recordApproval",
+    )
+    rc1 = rfd.main([])
+    assert rc1 == 1
+    capsys.readouterr()
+    assert [t["function"] for t in provider.sent_txs] == ["recordDecision"]
+
+    deal_id_bytes = next(iter(state.decisions.keys()))
+    ckpt = _load_checkpoint_file(ckpt_dir, deal_id_bytes)
+    assert ckpt["proposer_address"].lower() == AGENT_ADDR.lower()
+
+    # Force proposer resolution to rely on checkpoint proposer_address rather than
+    # the current AGENT_PRIVATE_KEY in env (fake chain has no DecisionRecorded logs,
+    # so dec['recorder'] is None). Set AGENT_PRIVATE_KEY to an unrelated key so
+    # _prepare_resume's EscrowClient() can still initialize.
+    other_pk = "0x" + "99" * 32
+    monkeypatch.setenv("AGENT_PRIVATE_KEY", other_pk)
+    tx_count_before = len(provider.sent_txs)
+
+    # Attempt 1: approver wallet lost APPROVER_ROLE.
+    state.revoke_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
+    assert rfd.main(["--resume", ckpt["deal_id"]]) == 1
+    cap1 = capsys.readouterr()
+    assert len(provider.sent_txs) == tx_count_before and flag["fail"] is True
+    assert "injected failure before recordApproval" not in cap1.err
+    assert "APPROVER_ROLE" in cap1.err and "grant-approver-role.ts" in cap1.err
+
+    # Attempt 2: APPROVER_ROLE restored, but configured wallet rank < required approver.
+    state.grant_role("DecisionLog", "APPROVER_ROLE", APPROVER_ADDR)
+    monkeypatch.setenv("APPROVER_ROLE_RANK", "regional_head")
+    assert rfd.main(["--resume", ckpt["deal_id"]]) == 1
+    cap2 = capsys.readouterr()
+    assert len(provider.sent_txs) == tx_count_before and flag["fail"] is True
+    assert "injected failure before recordApproval" not in cap2.err
+    assert "below required approver" in cap2.err
+
+    # Attempt 3: approver key equals proposer address from checkpoint -> refused.
+    monkeypatch.delenv("APPROVER_ROLE_RANK", raising=False)
+    monkeypatch.setenv("APPROVER_PRIVATE_KEY", AGENT_PK)
+    assert rfd.main(["--resume", ckpt["deal_id"]]) == 1
+    cap3 = capsys.readouterr()
+    assert len(provider.sent_txs) == tx_count_before and flag["fail"] is True
+    assert "injected failure before recordApproval" not in cap3.err
+    assert "Proposer and approver must be different addresses" in cap3.err
+    _assert_secrets_absent(cap3.out + cap3.err, [AGENT_PK, APPROVER_PK, other_pk])
+    assert state.decisions[deal_id_bytes]["status"] == 1  # still PendingApproval
+
+    # Recovery with valid distinct approver key + role + rank.
+    monkeypatch.setenv("AGENT_PRIVATE_KEY", AGENT_PK)
+    monkeypatch.setenv("APPROVER_PRIVATE_KEY", APPROVER_PK)
+    flag["fail"] = False
+    assert rfd.main(["--resume", ckpt["deal_id"]]) == 0
+    cap_ok = capsys.readouterr()
+    new_txs = provider.sent_txs[tx_count_before:]
+    assert [t["function"] for t in new_txs][0] == "recordApproval"
+    assert new_txs[0]["from"] == APPROVER_ADDR
+    assert state.decisions[deal_id_bytes]["approver"].lower() == APPROVER_ADDR.lower()
+    assert "proposer and approver must be different addresses" in cap_ok.out.lower()
+    _assert_secrets_absent(cap_ok.out + cap_ok.err, [AGENT_PK, APPROVER_PK, other_pk])
 
 
 @pytest.mark.parametrize(

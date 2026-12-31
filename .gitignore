@@ -11,3 +11,4 @@ data/approvals.sqlite
 data/decisions/
 .DS_Store
 data/checkpoints/
+data/approver_ranks.json

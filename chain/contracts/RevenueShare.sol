@@ -16,6 +16,7 @@ contract RevenueShare is AccessControl, ReentrancyGuard, Pausable {
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
     uint16 public constant BPS_TOTAL = 10_000;
     uint256 public constant MAX_BENEFICIARIES = 5;
+    uint256 public constant MAX_WITHDRAW_BATCH = 100;
 
     struct Split {
         address[] beneficiaries;
@@ -28,6 +29,9 @@ contract RevenueShare is AccessControl, ReentrancyGuard, Pausable {
     mapping(address => uint256) private _balances;
     mapping(address => bytes32[]) private _dealsByBeneficiary;
     uint256 public totalDeposited;
+    // 1-based position of a dealId in _dealsByBeneficiary[beneficiary]; 0 = not tracked.
+    // Enables O(1) swap-and-pop removal without iterating the whole array.
+    mapping(address => mapping(bytes32 => uint256)) private _dealIndexByBeneficiary;
 
     event SplitConfigured(
         bytes32 indexed dealId,
@@ -121,20 +125,36 @@ contract RevenueShare is AccessControl, ReentrancyGuard, Pausable {
         }
     }
 
-    /// @notice Pull the caller's full accumulated balance; effects before interaction.
+    /// @notice Pull a bounded batch (at most MAX_WITHDRAW_BATCH deals) of the
+    ///         caller's credits in one transfer; effects before interaction.
+    ///         Keeps pull-payment behaviour, nonReentrant, whenNotPaused and the
+    ///         Withdrawn event while bounding per-call loop gas. Call again (or
+    ///         use withdrawUpTo / withdrawForDeal) until balanceOf == 0.
     function withdraw() external nonReentrant whenNotPaused {
-        uint256 amount = _balances[msg.sender];
+        _withdrawBatch(MAX_WITHDRAW_BATCH);
+    }
+
+    /// @notice Pull only the caller's credit for one deal in O(1) tracking work.
+    ///         Reverts NothingToWithdraw if the caller has zero credit for dealId.
+    function withdrawForDeal(bytes32 dealId) external nonReentrant whenNotPaused {
+        uint256 amount = withdrawable[dealId][msg.sender];
         if (amount == 0) revert NothingToWithdraw(msg.sender);
 
-        _balances[msg.sender] = 0;
-        bytes32[] storage deals = _dealsByBeneficiary[msg.sender];
-        for (uint256 i = 0; i < deals.length; ++i) {
-            withdrawable[deals[i]][msg.sender] = 0;
-        }
-        delete _dealsByBeneficiary[msg.sender];
+        withdrawable[dealId][msg.sender] = 0;
+        _balances[msg.sender] -= amount;
+        _removeDealFromTracking(msg.sender, dealId);
 
         token.safeTransfer(msg.sender, amount);
         emit Withdrawn(msg.sender, amount);
+    }
+
+    /// @notice Pull at most maxDeals of the caller's credited deals in one transfer.
+    ///         Processes deals from the end of the tracking array (at most
+    ///         min(maxDeals, trackedDealCount) entries) and emits one Withdrawn
+    ///         event for the total paid. Reverts NothingToWithdraw when nothing
+    ///         is paid (e.g. maxDeals == 0 or nothing withdrawable).
+    function withdrawUpTo(uint256 maxDeals) external nonReentrant whenNotPaused {
+        _withdrawBatch(maxDeals);
     }
 
     function pause() external onlyRole(PAUSER_ROLE) {
@@ -158,13 +178,66 @@ contract RevenueShare is AccessControl, ReentrancyGuard, Pausable {
         return _balances[beneficiary];
     }
 
+    /// @notice Number of deals currently tracked with non-zero credit for a beneficiary.
+    function trackedDealCount(address beneficiary) external view returns (uint256) {
+        return _dealsByBeneficiary[beneficiary].length;
+    }
+
     function _credit(bytes32 dealId, address beneficiary, uint256 amount) private {
         if (amount == 0) return;
         if (withdrawable[dealId][beneficiary] == 0) {
-            _dealsByBeneficiary[beneficiary].push(dealId);
+            bytes32[] storage deals = _dealsByBeneficiary[beneficiary];
+            deals.push(dealId);
+            _dealIndexByBeneficiary[beneficiary][dealId] = deals.length;
         }
         withdrawable[dealId][beneficiary] += amount;
         _balances[beneficiary] += amount;
         emit Credited(dealId, beneficiary, amount);
+    }
+
+    /// @dev Shared bounded-batch payout for withdraw() and withdrawUpTo().
+    ///      Pops from the end of the tracking array so every iteration strictly
+    ///      shrinks deals.length and runs at most maxDeals iterations.
+    function _withdrawBatch(uint256 maxDeals) private {
+        bytes32[] storage deals = _dealsByBeneficiary[msg.sender];
+        uint256 totalAmount = 0;
+        uint256 processed = 0;
+        while (processed < maxDeals && deals.length != 0) {
+            bytes32 dealId = deals[deals.length - 1];
+            uint256 credit = withdrawable[dealId][msg.sender];
+            withdrawable[dealId][msg.sender] = 0;
+            totalAmount += credit;
+            _dealIndexByBeneficiary[msg.sender][dealId] = 0;
+            deals.pop();
+            unchecked {
+                ++processed;
+            }
+        }
+        if (totalAmount == 0) revert NothingToWithdraw(msg.sender);
+
+        _balances[msg.sender] -= totalAmount;
+        token.safeTransfer(msg.sender, totalAmount);
+        emit Withdrawn(msg.sender, totalAmount);
+    }
+
+    /// @dev Swap-and-pop removal in O(1) using the 1-based index mapping; never
+    ///      iterates the tracking array and leaves no stale indices behind.
+    function _removeDealFromTracking(
+        address beneficiary,
+        bytes32 dealId
+    ) private {
+        uint256 posPlusOne = _dealIndexByBeneficiary[beneficiary][dealId];
+        if (posPlusOne == 0) return;
+
+        uint256 index = posPlusOne - 1;
+        bytes32[] storage deals = _dealsByBeneficiary[beneficiary];
+        uint256 lastIndex = deals.length - 1;
+        if (index != lastIndex) {
+            bytes32 lastDealId = deals[lastIndex];
+            deals[index] = lastDealId;
+            _dealIndexByBeneficiary[beneficiary][lastDealId] = posPlusOne;
+        }
+        deals.pop();
+        _dealIndexByBeneficiary[beneficiary][dealId] = 0;
     }
 }
